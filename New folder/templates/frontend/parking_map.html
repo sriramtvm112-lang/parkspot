@@ -1,0 +1,386 @@
+{% extends 'frontend/base.html' %}
+{% load static %}
+
+{% block title %}Smart Parking Map - ParkSpotShare{% endblock %}
+
+{% block extra_css %}
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+>
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+>
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
+>
+<style>
+.parking-map-page {
+    min-height: 100vh;
+    padding: 90px 1rem 1rem;
+}
+
+.parking-map-shell {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 1rem;
+}
+
+.parking-map-main {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.location-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 760;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(8, 11, 20, 0.52);
+}
+
+.location-loading.hidden {
+    display: none !important;
+}
+
+.loading-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    border-radius: 999px;
+    padding: 0.65rem 1rem;
+    font-size: 0.84rem;
+}
+
+.loading-spinner-dot {
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: rotate-loader 0.8s linear infinite;
+}
+
+@keyframes rotate-loader {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.location-permission-popup {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    z-index: 750;
+    width: min(360px, calc(100% - 32px));
+    border-radius: 14px;
+    padding: 0.95rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.location-permission-popup.hidden {
+    display: none !important;
+}
+
+.location-permission-popup h4 {
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+}
+
+.location-permission-popup p {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+}
+
+.permission-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+}
+
+.parking-map {
+    width: 100%;
+    height: calc(100vh - 130px);
+    min-height: 560px;
+    background: #0b1327;
+}
+
+.map-toolbar {
+    position: absolute;
+    z-index: 700;
+    top: 16px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 14px;
+    padding: 0.75rem 0.9rem;
+}
+
+.toolbar-title h3 {
+    font-size: 1.02rem;
+    margin-bottom: 0.15rem;
+}
+
+.toolbar-title p {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.toolbar-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.toolbar-btn {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-primary);
+    border-radius: 999px;
+    padding: 0.45rem 0.85rem;
+    cursor: pointer;
+    font-size: 0.78rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.parking-map-side {
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 1rem;
+    max-height: calc(100vh - 130px);
+    overflow: auto;
+}
+
+.nearest-header h3 {
+    font-size: 1.1rem;
+}
+
+.nearest-header p {
+    margin-top: 0.25rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.legend-row {
+    margin-top: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.legend-pill {
+    border-radius: 999px;
+    font-size: 0.74rem;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.legend-pill.green { background: rgba(34, 197, 94, 0.15); }
+.legend-pill.red { background: rgba(239, 68, 68, 0.15); }
+.legend-pill.blue { background: rgba(14, 165, 233, 0.15); }
+
+.nearest-list {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.7rem;
+}
+
+.nearest-card {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 0.8rem;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.nearest-card h4 {
+    font-size: 0.95rem;
+    margin-bottom: 0.2rem;
+}
+
+.nearest-meta {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    margin-bottom: 0.55rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.nearest-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nearest-distance {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.map-status {
+    margin-top: 0.85rem;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.marker-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25);
+}
+
+.marker-dot.available { background: #22c55e; }
+.marker-dot.full { background: #ef4444; }
+.marker-dot.nearest {
+    background: #22c55e;
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.35), 0 0 0 2px rgba(0, 0, 0, 0.25);
+}
+
+.user-location-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #0ea5e9;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 5px rgba(14, 165, 233, 0.25);
+}
+
+.map-popup-card h4 {
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+}
+
+.map-popup-meta {
+    margin: 0.35rem 0 0.6rem;
+    font-size: 0.82rem;
+    color: #4b5563;
+    display: grid;
+    gap: 0.2rem;
+}
+
+.popup-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    background: #2563eb;
+    color: #fff;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.78rem;
+}
+
+@media (max-width: 1080px) {
+    .parking-map-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .parking-map-side {
+        max-height: unset;
+    }
+
+    .parking-map {
+        height: 62vh;
+        min-height: 440px;
+    }
+
+    .location-permission-popup {
+        right: 12px;
+        left: 12px;
+        width: auto;
+        bottom: 12px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="parking-map-page">
+    <div class="parking-map-shell">
+        <div class="parking-map-main glass">
+            <div class="location-loading hidden" id="locationLoading">
+                <div class="loading-chip glass">
+                    <span class="loading-spinner-dot"></span>
+                    <span>Fetching your location...</span>
+                </div>
+            </div>
+
+            <div class="map-toolbar glass">
+                <div class="toolbar-title">
+                    <h3>Smart Parking Map</h3>
+                    <p>Live parking locations, nearby suggestions, and one-click navigation</p>
+                </div>
+                <div class="toolbar-actions">
+                    <button type="button" class="toolbar-btn" id="locateMeBtn">
+                        <i class="fas fa-location-crosshairs"></i>
+                        Locate Me
+                    </button>
+                    <button type="button" class="toolbar-btn" id="recenterTamilNaduBtn">
+                        <i class="fas fa-map"></i>
+                        Tamil Nadu
+                    </button>
+                </div>
+            </div>
+            <div id="smartParkingMap" class="parking-map"></div>
+
+            <div class="location-permission-popup glass hidden" id="locationPermissionPopup">
+                <h4>Allow location access</h4>
+                <p>Enable your location to get nearest parking suggestions and fast navigation.</p>
+                <div class="permission-actions">
+                    <button type="button" class="btn btn-primary btn-sm" id="allowLocationBtn">Allow</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="useDefaultLocationBtn">Use Chennai</button>
+                </div>
+            </div>
+        </div>
+
+        <aside class="parking-map-side glass">
+            <div class="nearest-header">
+                <h3>Nearest Suggestions</h3>
+                <p>Top 3 parking spots near your current location</p>
+            </div>
+
+            <div class="legend-row">
+                <span class="legend-pill green">Green: Available</span>
+                <span class="legend-pill red">Red: Full</span>
+                <span class="legend-pill blue">Blue: You</span>
+            </div>
+
+            <div id="nearestParkingList" class="nearest-list">
+                <div class="nearest-card">
+                    <h4>Locating nearby parking...</h4>
+                    <div class="nearest-meta">Allow location access for best suggestions.</div>
+                </div>
+            </div>
+
+            <div class="map-status" id="mapRefreshStatus">
+                Waiting for first live update...
+            </div>
+        </aside>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="{% static 'js/parking_map.js' %}?v=4"></script>
+{% endblock %}

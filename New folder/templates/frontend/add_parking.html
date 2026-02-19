@@ -1,0 +1,627 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Add Parking - ParkSpotShare{% endblock %}
+
+{% block content %}
+<section class="add-parking-section">
+    <div class="add-parking-container">
+        <div class="form-header">
+            <h1>List Your Parking Space</h1>
+            <p>Fill in the details below to start earning from your empty space</p>
+        </div>
+        
+        <form class="add-parking-form glass" id="addParkingForm" enctype="multipart/form-data">
+            <!-- Basic Information -->
+            <div class="form-section">
+                <h3><i class="fas fa-info-circle"></i> Basic Information</h3>
+                
+                <div class="form-group">
+                    <label>Parking Name *</label>
+                    <input type="text" name="name" required placeholder="e.g., Downtown Secure Parking">
+                </div>
+                
+                <div class="form-group">
+                    <label>Description *</label>
+                    <textarea name="description" rows="4" required placeholder="Describe your parking space... Include any special features, security details, etc."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Parking Type *</label>
+                    <div class="radio-group">
+                        <label class="radio-card">
+                            <input type="radio" name="parking_type" value="indoor" checked>
+                            <div class="radio-content">
+                                <i class="fas fa-warehouse"></i>
+                                <span>Indoor</span>
+                            </div>
+                        </label>
+                        <label class="radio-card">
+                            <input type="radio" name="parking_type" value="outdoor">
+                            <div class="radio-content">
+                                <i class="fas fa-sun"></i>
+                                <span>Outdoor</span>
+                            </div>
+                        </label>
+                        <label class="radio-card">
+                            <input type="radio" name="parking_type" value="covered">
+                            <div class="radio-content">
+                                <i class="fas fa-umbrella"></i>
+                                <span>Covered</span>
+                            </div>
+                        </label>
+                        <label class="radio-card">
+                            <input type="radio" name="parking_type" value="underground">
+                            <div class="radio-content">
+                                <i class="fas fa-arrow-down"></i>
+                                <span>Underground</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Location -->
+            <div class="form-section">
+                <h3><i class="fas fa-map-marker-alt"></i> Location</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Address *</label>
+                        <input type="text" name="address" id="address" required placeholder="Full address">
+                    </div>
+                </div>
+                
+                <div class="form-row three-col">
+                    <div class="form-group">
+                        <label>City *</label>
+                        <input type="text" name="city" required placeholder="City">
+                    </div>
+                    <div class="form-group">
+                        <label>State</label>
+                        <input type="text" name="state" value="Tamil Nadu" placeholder="State">
+                    </div>
+                    <div class="form-group">
+                        <label>Pincode *</label>
+                        <input type="text" name="pincode" required placeholder="Pincode">
+                    </div>
+                </div>
+                
+                <div class="form-row two-col">
+                    <div class="form-group">
+                        <label>Latitude *</label>
+                        <input type="number" name="latitude" id="latitude" step="any" required placeholder="e.g., 13.0827">
+                    </div>
+                    <div class="form-group">
+                        <label>Longitude *</label>
+                        <input type="number" name="longitude" id="longitude" step="any" required placeholder="e.g., 80.2707">
+                    </div>
+                </div>
+                
+                <div class="map-picker" id="mapPicker">
+                    <p><i class="fas fa-map"></i> Click on the map or drag the marker to set exact location</p>
+                    <div id="map" class="map-container"></div>
+                </div>
+            </div>
+            
+            <!-- Pricing -->
+            <div class="form-section">
+                <h3><i class="fas fa-tag"></i> Pricing</h3>
+                
+                <div class="form-group">
+                    <label>Parking Fee</label>
+                    <div class="radio-group inline">
+                        <label class="radio-pill">
+                            <input type="radio" name="is_paid" value="false">
+                            <span>Free</span>
+                        </label>
+                        <label class="radio-pill">
+                            <input type="radio" name="is_paid" value="true" checked>
+                            <span>Paid</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-row two-col pricing-fields">
+                    <div class="form-group">
+                        <label>Price Per Hour (₹) *</label>
+                        <input type="number" name="price_per_hour" min="0" step="0.01" required placeholder="e.g., 50">
+                    </div>
+                    <div class="form-group">
+                        <label>Price Per Day (₹)</label>
+                        <input type="number" name="price_per_day" min="0" step="0.01" placeholder="Optional">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Capacity (Number of spots) *</label>
+                    <input type="number" name="capacity" min="1" required value="1">
+                </div>
+            </div>
+            
+            <!-- Features -->
+            <div class="form-section">
+                <h3><i class="fas fa-star"></i> Features & Amenities</h3>
+                
+                <div class="checkbox-grid">
+                    <label class="checkbox-card">
+                        <input type="checkbox" name="has_cctv" value="true">
+                        <div class="checkbox-content">
+                            <i class="fas fa-video"></i>
+                            <span>CCTV Surveillance</span>
+                        </div>
+                    </label>
+                    
+                    <label class="checkbox-card">
+                        <input type="checkbox" name="has_security" value="true">
+                        <div class="checkbox-content">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Security Guard</span>
+                        </div>
+                    </label>
+                    
+                    <label class="checkbox-card">
+                        <input type="checkbox" name="has_electric_charging" value="true">
+                        <div class="checkbox-content">
+                            <i class="fas fa-charging-station"></i>
+                            <span>EV Charging</span>
+                        </div>
+                    </label>
+                    
+                    <label class="checkbox-card">
+                        <input type="checkbox" name="is_24_7" value="true">
+                        <div class="checkbox-content">
+                            <i class="fas fa-clock"></i>
+                            <span>24/7 Access</span>
+                        </div>
+                    </label>
+                    
+                    <label class="checkbox-card">
+                        <input type="checkbox" name="has_handicap_access" value="true">
+                        <div class="checkbox-content">
+                            <i class="fas fa-wheelchair"></i>
+                            <span>Handicap Access</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            
+            <!-- Images -->
+            <div class="form-section">
+                <h3><i class="fas fa-images"></i> Photos</h3>
+                
+                <div class="form-group">
+                    <label>Main Photo *</label>
+                    <div class="file-upload" id="mainImageUpload">
+                        <input type="file" name="main_image" id="mainImage" accept="image/*" required>
+                        <div class="upload-placeholder">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <span>Click to upload main photo</span>
+                            <small>Recommended: 1200x800px, Max 5MB</small>
+                        </div>
+                        <div class="upload-preview" id="mainImagePreview"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Submit -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-ghost btn-lg" onclick="history.back()">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus-circle"></i>
+                    Submit
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.add-parking-section {
+    padding: 100px 2rem 4rem;
+    min-height: 100vh;
+}
+
+.add-parking-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.form-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.form-header h1 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.form-header p {
+    color: var(--text-secondary);
+}
+
+.add-parking-form {
+    padding: 2rem;
+    border-radius: var(--border-radius-lg);
+}
+
+.form-section {
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.form-section:last-of-type {
+    border-bottom: none;
+}
+
+.form-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.125rem;
+    margin-bottom: 1.5rem;
+    color: var(--accent-primary);
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    background: var(--bg-tertiary);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--border-radius-sm);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    transition: all var(--transition-fast);
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: var(--text-muted);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.form-row.three-col {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.form-row.two-col {
+    grid-template-columns: 1fr 1fr;
+}
+
+.radio-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+}
+
+.radio-group.inline {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.radio-card,
+.radio-pill {
+    cursor: pointer;
+}
+
+.radio-card input,
+.radio-pill input {
+    display: none;
+}
+
+.radio-content {
+    padding: 1rem;
+    background: var(--bg-tertiary);
+    border: 2px solid transparent;
+    border-radius: var(--border-radius-sm);
+    text-align: center;
+    transition: all var(--transition-fast);
+}
+
+.radio-content i {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    display: block;
+    color: var(--text-muted);
+}
+
+.radio-card input:checked + .radio-content {
+    border-color: var(--accent-primary);
+    background: rgba(99, 102, 241, 0.1);
+}
+
+.radio-card input:checked + .radio-content i {
+    color: var(--accent-primary);
+}
+
+.radio-pill span {
+    display: block;
+    padding: 0.75rem 1.5rem;
+    background: var(--bg-tertiary);
+    border-radius: 50px;
+    font-size: 0.875rem;
+    transition: all var(--transition-fast);
+}
+
+.radio-pill input:checked + span {
+    background: var(--accent-primary);
+    color: white;
+}
+
+.checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.checkbox-card input {
+    display: none;
+}
+
+.checkbox-content {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: var(--bg-tertiary);
+    border: 2px solid transparent;
+    border-radius: var(--border-radius-sm);
+    transition: all var(--transition-fast);
+}
+
+.checkbox-content i {
+    color: var(--text-muted);
+    transition: color var(--transition-fast);
+}
+
+.checkbox-card input:checked + .checkbox-content {
+    border-color: var(--accent-success);
+    background: rgba(16, 185, 129, 0.1);
+}
+
+.checkbox-card input:checked + .checkbox-content i {
+    color: var(--accent-success);
+}
+
+.file-upload {
+    position: relative;
+    border: 2px dashed rgba(255, 255, 255, 0.2);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    transition: all var(--transition-fast);
+}
+
+.file-upload:hover {
+    border-color: var(--accent-primary);
+}
+
+.file-upload input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.upload-placeholder {
+    padding: 3rem;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.upload-placeholder i {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+.upload-placeholder span {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+}
+
+.upload-preview {
+    display: none;
+    position: absolute;
+    inset: 0;
+}
+
+.upload-preview.active {
+    display: block;
+}
+
+.upload-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.map-picker {
+    margin-top: 1rem;
+}
+
+.map-picker p {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+}
+
+.map-container {
+    height: 300px;
+    background: var(--bg-tertiary);
+    border-radius: var(--border-radius-sm);
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding-top: 1rem;
+}
+
+@media (max-width: 768px) {
+    .form-row,
+    .form-row.three-col,
+    .form-row.two-col {
+        grid-template-columns: 1fr;
+    }
+    
+    .radio-group {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .checkbox-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .form-actions .btn {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// File upload preview
+document.getElementById('mainImage').addEventListener('change', function() {
+    const file = this.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById('mainImagePreview');
+            preview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+            preview.classList.add('active');
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// Initialize Google Maps
+let map, marker;
+
+function initMap() {
+    const defaultLocation = { lat: 13.0827, lng: 80.2707 }; // Chennai
+    
+    map = new google.maps.Map(document.getElementById('map'), {
+        center: defaultLocation,
+        zoom: 13,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: false,
+        styles: [
+            {
+                featureType: 'all',
+                elementType: 'geometry',
+                stylers: [{ color: '#1a1a25' }]
+            },
+            {
+                featureType: 'all',
+                elementType: 'labels.text.fill',
+                stylers: [{ color: '#a0a0b0' }]
+            },
+            {
+                featureType: 'water',
+                elementType: 'geometry',
+                stylers: [{ color: '#12121a' }]
+            }
+        ]
+    });
+    
+    marker = new google.maps.Marker({
+        position: defaultLocation,
+        map: map,
+        draggable: true,
+        icon: {
+            url: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzYzNjZmMSI+PHBhdGggZD0iTTEyIDJDOC4xMyAyIDUgNS4xMyA1IDljMCA1LjI1IDcgMTMgNyAxM3M3LTcuNzUgNy0xM2MwLTMuODctMy4xMy03LTctN3ptMCA5LjVjLTEuMzggMC0yLjUtMS4xMi0yLjUtMi41czEuMTItMi41IDIuNS0yLjUgMi41IDEuMTIgMi41IDIuNS0xLjEyIDIuNS0yLjUgMi41eiIvPjwvc3ZnPg==',
+            scaledSize: new google.maps.Size(40, 40)
+        }
+    });
+    
+    // Update coordinates when marker is dragged
+    marker.addListener('dragend', function() {
+        const position = marker.getPosition();
+        document.getElementById('latitude').value = position.lat();
+        document.getElementById('longitude').value = position.lng();
+    });
+    
+    // Update marker when map is clicked
+    map.addListener('click', function(e) {
+        marker.setPosition(e.latLng);
+        document.getElementById('latitude').value = e.latLng.lat();
+        document.getElementById('longitude').value = e.latLng.lng();
+    });
+}
+
+// Load map when page loads
+window.addEventListener('load', initMap);
+
+// Form submission
+document.getElementById('addParkingForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    
+    Loading.show();
+    
+    try {
+        const response = await fetch('/api/parking/spots/create/', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${ParkSpotShare.Auth.getToken()}`
+            },
+            body: formData
+        });
+        
+        if (response.ok) {
+            Toast.success('Parking space submitted for approval!');
+            setTimeout(() => {
+                window.location.href = '/owner/dashboard/';
+            }, 1500);
+        } else {
+            const data = await response.json();
+            Toast.error(data.error || 'Failed to create parking space');
+        }
+    } catch (error) {
+        Toast.error('Something went wrong. Please try again.');
+    } finally {
+        Loading.hide();
+    }
+});
+</script>
+{% endblock %}

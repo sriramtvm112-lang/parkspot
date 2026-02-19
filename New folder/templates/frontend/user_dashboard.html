@@ -1,0 +1,469 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}My Dashboard - ParkSpotShare{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar glass">
+            <div class="sidebar-header">
+                <div class="user-info">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=user" alt="User" id="dashboardUserAvatar">
+                    <div class="user-details">
+                        <h4 id="dashboardUserName">Loading...</h4>
+                        <span class="user-role">Regular User</span>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#overview" class="nav-item active" data-section="overview">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Overview</span>
+                </a>
+                <a href="#bookings" class="nav-item" data-section="bookings">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>My Bookings</span>
+                    <span class="badge" id="bookingsBadge">0</span>
+                </a>
+                <a href="#favorites" class="nav-item" data-section="favorites">
+                    <i class="fas fa-heart"></i>
+                    <span>Favorites</span>
+                </a>
+                <a href="#profile" class="nav-item" data-section="profile">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+                <a href="#settings" class="nav-item" data-section="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Overview Section -->
+            <div class="dashboard-section-content active" id="overview">
+                <div class="section-header">
+                    <h2>Welcome back, <span id="welcomeName">User</span>!</h2>
+                    <p>Here's what's happening with your parking activities.</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon primary">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="totalBookings">0</span>
+                            <span class="stat-label">Total Bookings</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="activeBookings">0</span>
+                            <span class="stat-label">Active Bookings</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon warning">
+                            <i class="fas fa-rupee-sign"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="totalSpent">₹0</span>
+                            <span class="stat-label">Total Spent</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon info">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="favoriteSpots">0</span>
+                            <span class="stat-label">Favorite Spots</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Current Bookings</h3>
+                            <a href="/bookings/history/" class="view-all">View All</a>
+                        </div>
+                        <div class="bookings-list" id="currentBookings">
+                            <div class="empty-state">
+                                <i class="fas fa-calendar"></i>
+                                <p>No active bookings</p>
+                                <a href="/search/" class="btn btn-primary">Find Parking</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Recent Activity</h3>
+                        </div>
+                        <div class="activity-list" id="recentActivity">
+                            <div class="empty-state">
+                                <i class="fas fa-history"></i>
+                                <p>No recent activity</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bookings Section -->
+            <div class="dashboard-section-content" id="bookings">
+                <div class="section-header">
+                    <h2>My Bookings</h2>
+                    <p>View and manage all your parking reservations.</p>
+                </div>
+                
+                <div class="bookings-filters">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="active">Active</button>
+                    <button class="filter-btn" data-filter="upcoming">Upcoming</button>
+                    <button class="filter-btn" data-filter="completed">Completed</button>
+                    <button class="filter-btn" data-filter="cancelled">Cancelled</button>
+                </div>
+                
+                <div class="bookings-list-full" id="allUserBookings">
+                    <div class="empty-state">
+                        <i class="fas fa-calendar"></i>
+                        <p>No bookings found</p>
+                        <a href="/search/" class="btn btn-primary">Find Parking</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Favorites Section -->
+            <div class="dashboard-section-content" id="favorites">
+                <div class="section-header">
+                    <h2>Favorite Parking Spots</h2>
+                    <p>Your saved parking locations for quick access.</p>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="empty-state">
+                        <i class="fas fa-heart"></i>
+                        <p>No favorite spots yet</p>
+                        <a href="/search/" class="btn btn-primary">Explore Parking</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Profile Section -->
+            <div class="dashboard-section-content" id="profile">
+                <div class="section-header">
+                    <h2>My Profile</h2>
+                    <p>Manage your personal information.</p>
+                </div>
+                
+                <form class="profile-form" id="profileForm">
+                    <div class="profile-avatar-section">
+                        <div class="profile-avatar">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=user" alt="Profile" id="profileAvatarLarge">
+                            <input type="file" id="profileImageInput" name="profile_image" accept="image/*" class="hidden">
+                            <button type="button" class="avatar-upload-btn" id="avatarUploadBtn" title="Upload profile photo">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>First Name</label>
+                            <input type="text" name="first_name" id="firstName" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Last Name</label>
+                            <input type="text" name="last_name" id="lastName" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" id="email" class="form-control" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" name="phone" id="phone" class="form-control">
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Settings Section -->
+            <div class="dashboard-section-content" id="settings">
+                <div class="section-header">
+                    <h2>Settings</h2>
+                    <p>Manage your account settings and preferences.</p>
+                </div>
+                
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>Notification Settings</h3>
+                    </div>
+                    <div class="settings-content">
+                        <div class="setting-item">
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <div class="setting-info">
+                                <h4>Email Notifications</h4>
+                                <p>Receive booking confirmations and updates</p>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <div class="setting-info">
+                                <h4>SMS Notifications</h4>
+                                <p>Get text alerts for your bookings</p>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="switch">
+                                <input type="checkbox">
+                                <span class="slider"></span>
+                            </label>
+                            <div class="setting-info">
+                                <h4>Marketing Emails</h4>
+                                <p>Receive special offers and promotions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let allBookings = [];
+
+function activateSection(section) {
+    const navItem = document.querySelector(`.nav-item[data-section="${section}"]`);
+    const content = document.getElementById(section);
+    if (!navItem || !content) return;
+
+    document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+    navItem.classList.add('active');
+    document.querySelectorAll('.dashboard-section-content').forEach(block => block.classList.remove('active'));
+    content.classList.add('active');
+}
+
+function formatDateRange(booking) {
+    const start = booking.start_time ? new Date(booking.start_time) : null;
+    const end = booking.end_time ? new Date(booking.end_time) : null;
+    if (!start || !end || isNaN(start.getTime()) || isNaN(end.getTime())) return 'Date not set';
+    return `${start.toLocaleDateString()} ${start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - ${end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+}
+
+function formatMoney(value) {
+    return `Rs ${Number(value || 0).toFixed(2)}`;
+}
+
+function buildAvatar(user) {
+    const seed = user?.username || user?.email || 'user';
+    const profileImage = user?.profile_image;
+    if (profileImage && typeof profileImage === 'string') {
+        if (profileImage.startsWith('http://') || profileImage.startsWith('https://') || profileImage.startsWith('/')) {
+            return profileImage;
+        }
+        return `/${profileImage}`;
+    }
+    return `https://api.dicebear.com/7.x/avataaars/svg?seed=${seed}`;
+}
+
+function bookingCard(booking) {
+    return `
+        <div class="booking-item">
+            <div class="booking-info">
+                <h4>${booking.parking_details?.name || 'Parking Spot'}</h4>
+                <p>${formatDateRange(booking)}</p>
+            </div>
+            <div class="booking-meta">
+                <span class="booking-status ${booking.status || 'pending'}">${booking.status || 'pending'}</span>
+                <span class="booking-price">${formatMoney(booking.total_amount)}</span>
+            </div>
+        </div>
+    `;
+}
+
+function renderRecentActivity(bookings) {
+    const el = document.getElementById('recentActivity');
+    if (!el) return;
+    if (!bookings.length) {
+        el.innerHTML = `<div class="empty-state"><i class="fas fa-history"></i><p>No recent activity</p></div>`;
+        return;
+    }
+    el.innerHTML = bookings.slice(0, 5).map((booking) => `
+        <div class="booking-item">
+            <div class="booking-info">
+                <h4>${booking.parking_details?.name || 'Parking Spot'}</h4>
+                <p>Status: <strong>${booking.status}</strong></p>
+            </div>
+            <div class="booking-meta">
+                <span>${new Date(booking.updated_at || booking.created_at).toLocaleDateString()}</span>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderBookings(bookings) {
+    const currentBookingsEl = document.getElementById('currentBookings');
+    const allBookingsEl = document.getElementById('allUserBookings');
+    const activeBookings = bookings.filter(b => ['confirmed', 'active'].includes(b.status));
+
+    if (!bookings.length) {
+        const empty = `<div class="empty-state"><i class="fas fa-calendar"></i><p>No bookings found</p><a href="/search/" class="btn btn-primary">Find Parking</a></div>`;
+        currentBookingsEl.innerHTML = empty;
+        allBookingsEl.innerHTML = empty;
+        return;
+    }
+
+    currentBookingsEl.innerHTML = (activeBookings.length ? activeBookings : bookings).slice(0, 3).map(bookingCard).join('');
+    allBookingsEl.innerHTML = bookings.map(bookingCard).join('');
+}
+
+function applyBookingFilter(filter) {
+    if (filter === 'all') return renderBookings(allBookings);
+    if (filter === 'upcoming') {
+        const now = new Date();
+        return renderBookings(allBookings.filter(b => new Date(b.start_time) > now && ['pending', 'confirmed'].includes(b.status)));
+    }
+    renderBookings(allBookings.filter(b => (b.status || '').toLowerCase() === filter));
+}
+
+async function loadUserData() {
+    try {
+        const user = await ParkSpotShare.API.get('/auth/me/');
+        const bookingsResponse = await ParkSpotShare.API.get('/bookings/');
+        const bookings = bookingsResponse?.results || bookingsResponse || [];
+        allBookings = bookings;
+
+        const displayName = user.first_name || user.username || 'User';
+        document.getElementById('dashboardUserName').textContent = displayName;
+        document.getElementById('welcomeName').textContent = displayName;
+        document.getElementById('dashboardUserAvatar').src = buildAvatar(user);
+        document.getElementById('profileAvatarLarge').src = buildAvatar(user);
+        document.getElementById('firstName').value = user.first_name || '';
+        document.getElementById('lastName').value = user.last_name || '';
+        document.getElementById('email').value = user.email || '';
+        document.getElementById('phone').value = user.phone || '';
+
+        document.getElementById('bookingsBadge').textContent = bookings.length;
+        document.getElementById('totalBookings').textContent = bookings.length;
+        document.getElementById('activeBookings').textContent = bookings.filter(b => ['confirmed', 'active'].includes(b.status)).length;
+        document.getElementById('totalSpent').textContent = formatMoney(bookings.reduce((sum, b) => sum + Number(b.total_amount || 0), 0));
+
+        renderBookings(bookings);
+        renderRecentActivity(bookings);
+    } catch (error) {
+        console.error('Error loading user dashboard:', error);
+        Toast.error('Unable to load dashboard data.');
+    }
+}
+
+document.getElementById('profileForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    formData.delete('email');
+    const profileImageInput = document.getElementById('profileImageInput');
+    if (!profileImageInput?.files?.length) {
+        formData.delete('profile_image');
+    }
+
+    const csrfToken = ParkSpotShare.Auth.getCSRFToken();
+
+    try {
+        const response = await fetch('/api/auth/profile/', {
+            method: 'PATCH',
+            credentials: 'same-origin',
+            headers: {
+                'X-CSRFToken': csrfToken,
+            },
+            body: formData,
+        });
+
+        if (!response.ok) {
+            let errorMessage = `HTTP ${response.status}`;
+            try {
+                const errData = await response.json();
+                errorMessage = errData?.detail || JSON.stringify(errData);
+            } catch (_) {}
+            throw new Error(errorMessage);
+        }
+
+        Toast.success('Profile updated successfully');
+        await loadUserData();
+    } catch (error) {
+        Toast.error(`Failed to update profile: ${error.message}`);
+    }
+});
+
+document.getElementById('avatarUploadBtn')?.addEventListener('click', () => {
+    document.getElementById('profileImageInput')?.click();
+});
+
+document.getElementById('profileImageInput')?.addEventListener('change', (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+        Toast.error('Please select a valid image file.');
+        event.target.value = '';
+        return;
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+    const preview = document.getElementById('profileAvatarLarge');
+    if (preview) preview.src = previewUrl;
+});
+
+document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+        e.preventDefault();
+        const section = item.dataset.section;
+        activateSection(section);
+        history.replaceState(null, '', `#${section}`);
+    });
+});
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        e.currentTarget.classList.add('active');
+        applyBookingFilter(e.currentTarget.dataset.filter || 'all');
+    });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const sectionFromHash = window.location.hash.replace('#', '');
+    if (sectionFromHash) activateSection(sectionFromHash);
+    loadUserData();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,237 @@
+﻿{% extends 'frontend/base.html' %}
+{% load static %}
+
+{% block title %}Get in Touch{% endblock %}
+
+{% block extra_css %}
+<style>
+.contact-hero {
+    min-height: 52vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8.5rem 2rem 3.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.contact-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 20% 15%, rgba(99, 102, 241, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.2) 0%, transparent 40%);
+    z-index: 0;
+}
+
+.contact-hero .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+}
+
+.contact-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem 3rem;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 1.5rem;
+}
+
+.contact-card,
+.contact-side-card {
+    border-radius: 22px;
+    border: 1px solid var(--border-color);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.contact-card {
+    padding: 2rem;
+}
+
+.contact-side-card {
+    padding: 1.4rem;
+}
+
+.contact-card:hover,
+.contact-side-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+}
+
+.contact-form {
+    margin-top: 1.2rem;
+    display: grid;
+    gap: 1rem;
+}
+
+.contact-form label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.contact-form input,
+.contact-form textarea {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-primary);
+    padding: 0.85rem 1rem;
+    font-size: 0.98rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+    outline: none;
+}
+
+.contact-list {
+    list-style: none;
+    display: grid;
+    gap: 0.9rem;
+    color: var(--text-secondary);
+    margin-top: 1rem;
+}
+
+.contact-list li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+}
+
+.contact-list i {
+    margin-top: 0.2rem;
+    color: var(--primary-color);
+}
+
+.social-row {
+    margin-top: 1rem;
+    display: flex;
+    gap: 0.75rem;
+}
+
+.social-row a {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    transition: all 0.25s ease;
+}
+
+.social-row a:hover {
+    color: #fff;
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+    border-color: transparent;
+}
+
+.map-frame {
+    border: 0;
+    width: 100%;
+    min-height: 250px;
+    border-radius: 16px;
+}
+
+@media (max-width: 900px) {
+    .contact-wrap {
+        grid-template-columns: 1fr;
+    }
+
+    .contact-hero {
+        min-height: 44vh;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="contact-hero">
+    <div class="hero-content">
+        <div class="hero-badge glass" data-animate="fade-up">
+            <span class="badge-icon"><i class="fas fa-envelope-open-text"></i></span>
+            <span data-i18n="contact.badge">Contact ParkSpotShare</span>
+        </div>
+        <h1 class="hero-title" data-animate="fade-up" data-delay="0.1">
+            <span data-i18n="contact.hero_title_prefix">Get in</span> <span class="gradient-text" data-i18n="contact.hero_title_highlight">Touch</span>
+        </h1>
+        <p class="hero-subtitle" data-animate="fade-up" data-delay="0.2">
+            <span data-i18n="contact.hero_subtitle">We'd love to hear from you. Share your message and our team will connect with you shortly.</span>
+        </p>
+    </div>
+</section>
+
+<section class="contact-wrap">
+    <article class="contact-card glass" data-animate="fade-right">
+        <div class="section-header" style="text-align:left; margin-bottom: 1rem;">
+            <span class="section-badge" data-i18n="contact.send_badge">Send Message</span>
+            <h2 class="section-title" data-i18n="contact.title">Tell Us What You Need</h2>
+            <p class="section-subtitle" data-i18n="contact.subtitle">Questions, support requests, or partnership ideas are all welcome.</p>
+        </div>
+
+        <form class="contact-form" method="post" action="#">
+            {% csrf_token %}
+            <div>
+                <label for="contactName" data-i18n="contact.name">Name</label>
+                <input id="contactName" name="name" type="text" data-i18n-placeholder="contact.name_placeholder" placeholder="Enter your name" required>
+            </div>
+            <div>
+                <label for="contactEmail" data-i18n="contact.email">Email</label>
+                <input id="contactEmail" name="email" type="email" data-i18n-placeholder="contact.email_placeholder" placeholder="Enter your email" required>
+            </div>
+            <div>
+                <label for="contactMessage" data-i18n="contact.message">Message</label>
+                <textarea id="contactMessage" name="message" rows="6" data-i18n-placeholder="contact.message_placeholder" placeholder="Write your message" required></textarea>
+            </div>
+            <div>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-paper-plane"></i>
+                    <span data-i18n="contact.send_button">Send Message</span>
+                </button>
+            </div>
+        </form>
+    </article>
+
+    <aside data-animate="fade-left" data-delay="0.1" style="display:grid; gap:1.2rem;">
+        <div class="contact-side-card glass">
+            <h3 data-i18n="contact.details">Contact Details</h3>
+            <ul class="contact-list">
+                <li><i class="fas fa-envelope"></i><span>{{ contact_details.email }}</span></li>
+                <li><i class="fas fa-phone"></i><span>{{ contact_details.phone }}</span></li>
+                <li><i class="fas fa-location-dot"></i><span>{{ contact_details.location }}</span></li>
+            </ul>
+        </div>
+
+        <div class="contact-side-card glass">
+            <h3 data-i18n="contact.follow">Follow Us</h3>
+            <div class="social-row">
+                <a href="{{ contact_details.linkedin }}" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                <a href="{{ contact_details.instagram }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="{{ contact_details.twitter }}" target="_blank" rel="noopener" aria-label="Twitter"><i class="fab fa-x-twitter"></i></a>
+            </div>
+        </div>
+
+        <div class="contact-side-card glass">
+            <h3 data-i18n="contact.location_title">Our Location</h3>
+            <iframe
+                title="Tamil Nadu map"
+                class="map-frame"
+                loading="lazy"
+                src="https://www.google.com/maps?q=Tamil%20Nadu&output=embed">
+            </iframe>
+        </div>
+    </aside>
+</section>
+{% endblock %}
+

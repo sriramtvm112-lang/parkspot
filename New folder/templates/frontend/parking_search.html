@@ -1,0 +1,1391 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Find Parking - ParkSpotShare{% endblock %}
+
+{% block content %}
+<section class="search-section">
+    <div class="search-container">
+        <!-- Search Filters Sidebar -->
+        <aside class="filters-sidebar glass">
+            <div class="filters-header">
+                <h3><i class="fas fa-filter"></i> Filters</h3>
+                <button class="btn btn-sm btn-ghost" id="resetFilters">Reset</button>
+            </div>
+            
+            <div class="filter-group">
+                <label>City</label>
+                <select id="cityFilter">
+                    <option value="">All Cities</option>
+                    <option value="Ariyalur">Ariyalur</option>
+                    <option value="Chengalpattu">Chengalpattu</option>
+                    <option value="Chennai">Chennai</option>
+                    <option value="Coimbatore">Coimbatore</option>
+                    <option value="Cuddalore">Cuddalore</option>
+                    <option value="Dharmapuri">Dharmapuri</option>
+                    <option value="Dindigul">Dindigul</option>
+                    <option value="Erode">Erode</option>
+                    <option value="Kallakurichi">Kallakurichi</option>
+                    <option value="Kanchipuram">Kanchipuram</option>
+                    <option value="Kanyakumari">Kanyakumari</option>
+                    <option value="Karur">Karur</option>
+                    <option value="Krishnagiri">Krishnagiri</option>
+                    <option value="Madurai">Madurai</option>
+                    <option value="Mayiladuthurai">Mayiladuthurai</option>
+                    <option value="Nagapattinam">Nagapattinam</option>
+                    <option value="Namakkal">Namakkal</option>
+                    <option value="Nilgiris">Nilgiris</option>
+                    <option value="Perambalur">Perambalur</option>
+                    <option value="Pudukkottai">Pudukkottai</option>
+                    <option value="Ramanathapuram">Ramanathapuram</option>
+                    <option value="Ranipet">Ranipet</option>
+                    <option value="Trichy">Trichy</option>
+                    <option value="Salem">Salem</option>
+                    <option value="Sivagangai">Sivagangai</option>
+                    <option value="Tenkasi">Tenkasi</option>
+                    <option value="Thanjavur">Thanjavur</option>
+                    <option value="Theni">Theni</option>
+                    <option value="Thiruvarur">Thiruvarur</option>
+                    <option value="Thoothukudi">Thoothukudi</option>
+                    <option value="Tirunelveli">Tirunelveli</option>
+                    <option value="Tirupathur">Tirupathur</option>
+                    <option value="Tiruppur">Tiruppur</option>
+                    <option value="Tiruvallur">Tiruvallur</option>
+                    <option value="Tiruvannamalai">Tiruvannamalai</option>
+                    <option value="Vellore">Vellore</option>
+                    <option value="Villupuram">Villupuram</option>
+                    <option value="Virudhunagar">Virudhunagar</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>Parking Type</label>
+                <div class="checkbox-list">
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="indoor">
+                        <span>Indoor</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="outdoor">
+                        <span>Outdoor</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="covered">
+                        <span>Covered</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="underground">
+                        <span>Underground</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="filter-group">
+                <label>Price Range</label>
+                <div class="price-range">
+                    <input type="range" id="priceRange" min="0" max="200" value="200">
+                    <span id="priceValue">₹200/hr</span>
+                </div>
+            </div>
+            
+            <div class="filter-group">
+                <label>Features</label>
+                <div class="checkbox-list">
+                    <label class="checkbox-item">
+                        <input type="checkbox" id="hasCctv">
+                        <span>CCTV</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" id="hasSecurity">
+                        <span>Security</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" id="hasEv">
+                        <span>EV Charging</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" id="is24_7">
+                        <span>24/7 Access</span>
+                    </label>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Search Results -->
+        <div class="search-results">
+            <div class="search-header">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search by location, name...">
+                    <button class="btn btn-primary" id="searchBtn">Search</button>
+                </div>
+                <div class="view-toggle">
+                    <button class="active" data-view="grid"><i class="fas fa-th-large"></i></button>
+                    <button data-view="map"><i class="fas fa-map"></i></button>
+                </div>
+            </div>
+            
+            <div class="results-info">
+                <span id="resultsCount">0 results found</span>
+                <div class="sort-dropdown">
+                    <select id="sortBy">
+                        <option value="-created_at">Newest</option>
+                        <option value="price_per_hour">Price: Low to High</option>
+                        <option value="-price_per_hour">Price: High to Low</option>
+                        <option value="-rating">Highest Rated</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Grid View -->
+            <div class="parking-grid active" id="gridView">
+                <div class="loading-skeleton">
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                </div>
+            </div>
+            
+            <!-- Map View -->
+            <div class="map-view" id="mapView">
+                <div id="resultsMap" class="results-map"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Slide-in Booking Panel -->
+<div class="booking-overlay" id="bookingOverlay"></div>
+<aside class="details-panel" id="detailsPanel" aria-hidden="true">
+    <div class="booking-panel-header">
+        <h3><i class="fas fa-circle-info"></i> Parking Details</h3>
+        <button class="booking-close-btn" id="closeDetailsPanel" aria-label="Close details panel">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    <div class="booking-panel-content">
+        <section class="booking-block">
+            <h4>Overview</h4>
+            <div class="booking-detail-grid">
+                <div class="booking-detail-item">
+                    <span class="label">Name</span>
+                    <span class="value" id="detailPanelParkingName">-</span>
+                </div>
+                <div class="booking-detail-item">
+                    <span class="label">Location</span>
+                    <span class="value" id="detailPanelParkingLocation">-</span>
+                </div>
+                <div class="booking-detail-item">
+                    <span class="label">Price</span>
+                    <span class="value" id="detailPanelParkingPrice">-</span>
+                </div>
+                <div class="booking-detail-item">
+                    <span class="label">Available Slots</span>
+                    <span class="value" id="detailPanelParkingSlots">-</span>
+                </div>
+            </div>
+        </section>
+        <section class="booking-block">
+            <h4>About this Parking</h4>
+            <p id="detailPanelDescription">-</p>
+        </section>
+        <section class="booking-block">
+            <h4>Highlights</h4>
+            <ul class="booking-description-list" id="detailPanelHighlights"></ul>
+        </section>
+    </div>
+</aside>
+<aside class="booking-panel" id="bookingPanel" aria-hidden="true">
+    <div class="booking-panel-header">
+        <h3><i class="fas fa-calendar-check"></i> Confirm Booking</h3>
+        <button class="booking-close-btn" id="closeBookingPanel" aria-label="Close booking panel">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <div class="booking-panel-content">
+        <section class="booking-block">
+            <h4>Parking Details</h4>
+            <div class="booking-detail-grid">
+                <div class="booking-detail-item">
+                    <span class="label">Name</span>
+                    <span class="value" id="panelParkingName">-</span>
+                </div>
+                <div class="booking-detail-item">
+                    <span class="label">Location</span>
+                    <span class="value" id="panelParkingLocation">-</span>
+                </div>
+                <div class="booking-detail-item">
+                    <span class="label">Price</span>
+                    <span class="value" id="panelParkingPrice">-</span>
+                </div>
+                <div class="booking-detail-item">
+                    <span class="label">Available Slots</span>
+                    <span class="value" id="panelParkingSlots">-</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="booking-block">
+            <h4>Description</h4>
+            <ul class="booking-description-list">
+                <li>Secure parking space with CCTV surveillance</li>
+                <li>24/7 access available</li>
+                <li>Located near main road</li>
+                <li>Covered parking with lighting</li>
+            </ul>
+        </section>
+
+        <form id="quickBookingForm" class="booking-block booking-form-panel">
+            <h4>Booking Form</h4>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label for="bookingDate">Select Date</label>
+                    <input type="date" id="bookingDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookingStartTime">Start Time</label>
+                    <input type="time" id="bookingStartTime" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="bookingEndTime">End Time</label>
+                <input type="time" id="bookingEndTime" required>
+            </div>
+
+            <h4>Payment Method</h4>
+            <div class="payment-options" id="paymentOptions">
+                <label class="payment-card active">
+                    <input type="radio" name="payment_method" value="upi" checked>
+                    <i class="fas fa-mobile-alt"></i>
+                    <span>UPI</span>
+                </label>
+                <label class="payment-card">
+                    <input type="radio" name="payment_method" value="card">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Card</span>
+                </label>
+                <label class="payment-card">
+                    <input type="radio" name="payment_method" value="net_banking">
+                    <i class="fas fa-university"></i>
+                    <span>Net Banking</span>
+                </label>
+            </div>
+
+            <div class="booking-total-row">
+                <span>Total Price</span>
+                <strong id="quickBookingTotal">Rs 0</strong>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-full confirm-booking-btn" id="confirmBookingBtn">
+                <i class="fas fa-check-circle"></i>
+                Confirm Booking
+            </button>
+        </form>
+    </div>
+</aside>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.search-section {
+    padding: 100px 2rem 2rem;
+    min-height: 100vh;
+}
+
+.search-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 2rem;
+}
+
+.filters-sidebar {
+    position: sticky;
+    top: 100px;
+    height: fit-content;
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+}
+
+.filters-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.filters-header h3 {
+    font-size: 1.125rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filter-group {
+    margin-bottom: 1.5rem;
+}
+
+.filter-group label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+}
+
+.filter-group select {
+    width: 100%;
+    padding: 0.75rem;
+    background: var(--bg-tertiary);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--border-radius-sm);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+}
+
+.checkbox-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.checkbox-item input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent-primary);
+}
+
+.price-range {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.price-range input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent-primary);
+}
+
+.search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.search-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.search-bar {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--bg-tertiary);
+    border-radius: var(--border-radius);
+}
+
+.search-bar i {
+    color: var(--text-muted);
+}
+
+.search-bar input {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    outline: none;
+}
+
+.view-toggle {
+    display: flex;
+    gap: 0.5rem;
+    background: var(--bg-tertiary);
+    padding: 0.25rem;
+    border-radius: var(--border-radius-sm);
+}
+
+.view-toggle button {
+    padding: 0.5rem 0.75rem;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-radius: var(--border-radius-sm);
+    transition: all var(--transition-fast);
+}
+
+.view-toggle button.active,
+.view-toggle button:hover {
+    background: var(--accent-primary);
+    color: white;
+}
+
+.results-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+}
+
+.results-info select {
+    padding: 0.5rem 1rem;
+    background: var(--bg-tertiary);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--border-radius-sm);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+}
+
+.parking-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.parking-grid:not(.active),
+.map-view:not(.active) {
+    display: none;
+}
+
+.results-map {
+    height: 600px;
+    background: var(--bg-tertiary);
+    border-radius: var(--border-radius);
+}
+
+.parking-card {
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    transition: transform var(--transition-base);
+}
+
+.parking-card:hover {
+    transform: translateY(-5px);
+}
+
+.parking-image {
+    position: relative;
+    height: 180px;
+    overflow: hidden;
+}
+
+.parking-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.parking-badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.25rem 0.75rem;
+    background: var(--accent-success);
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.parking-info {
+    padding: 1.5rem;
+}
+
+.parking-info h4 {
+    font-size: 1.125rem;
+    margin-bottom: 0.5rem;
+}
+
+.parking-location {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+}
+
+.parking-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.parking-price {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--accent-primary);
+}
+
+.parking-price span {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.parking-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+}
+
+.parking-rating i {
+    color: var(--accent-warning);
+}
+
+.parking-features {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+}
+
+.parking-actions {
+    margin-top: 1rem;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.package-details {
+    margin-top: 0.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.detail-chip {
+    font-size: 0.72rem;
+    padding: 0.3rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(99, 102, 241, 0.15);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    color: var(--text-secondary);
+}
+
+.booking-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 10, 18, 0.68);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+    z-index: 1200;
+}
+
+.booking-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.details-panel,
+.booking-panel {
+    position: fixed;
+    top: 0;
+    width: min(460px, 100vw);
+    height: 100vh;
+    background: linear-gradient(180deg, rgba(13, 17, 32, 0.98), rgba(18, 24, 45, 0.98));
+    transition: transform 0.38s ease;
+    z-index: 1201;
+    display: flex;
+    flex-direction: column;
+}
+
+.details-panel {
+    left: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    transform: translateX(-100%);
+}
+
+.booking-panel {
+    right: 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    transform: translateX(100%);
+}
+
+.details-panel.active,
+.booking-panel.active {
+    transform: translateX(0);
+}
+
+.booking-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.booking-close-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: transparent;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.booking-close-btn:hover {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: rgba(239, 68, 68, 0.45);
+}
+
+.booking-panel-content {
+    overflow-y: auto;
+    padding: 1rem 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.booking-block {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 0.9rem;
+}
+
+.booking-block h4 {
+    margin-bottom: 0.7rem;
+    font-size: 0.98rem;
+}
+
+.booking-detail-grid {
+    display: grid;
+    gap: 0.6rem;
+}
+
+.booking-detail-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.booking-detail-item .label {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+}
+
+.booking-detail-item .value {
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.86rem;
+    text-align: right;
+}
+
+.booking-description-list {
+    margin: 0;
+    padding-left: 1rem;
+    display: grid;
+    gap: 0.4rem;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+.form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.7rem;
+}
+
+.booking-form-panel .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 0.7rem;
+}
+
+.booking-form-panel label {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+}
+
+.booking-form-panel input {
+    padding: 0.7rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-primary);
+}
+
+.payment-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-top: 0.45rem;
+    margin-bottom: 0.8rem;
+}
+
+.payment-card {
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 10px;
+    padding: 0.65rem 0.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-size: 0.8rem;
+}
+
+.payment-card input {
+    display: none;
+}
+
+.payment-card.active {
+    border-color: rgba(99, 102, 241, 0.8);
+    background: rgba(99, 102, 241, 0.2);
+    transform: translateY(-1px);
+}
+
+.booking-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0.3rem 0 0.9rem;
+    font-size: 0.95rem;
+}
+
+.confirm-booking-btn {
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.confirm-booking-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(99, 102, 241, 0.35);
+}
+
+.confirm-booking-btn:active {
+    transform: scale(0.99);
+}
+
+.feature-tag {
+    padding: 0.25rem 0.5rem;
+    background: var(--bg-tertiary);
+    border-radius: 4px;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 1024px) {
+    .search-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .filters-sidebar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        border-radius: var(--border-radius) var(--border-radius) 0 0;
+        display: none;
+    }
+    
+    .filters-sidebar.active {
+        display: block;
+    }
+}
+
+@media (max-width: 768px) {
+    .search-header {
+        flex-direction: column;
+    }
+    
+    .parking-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .booking-panel {
+        width: 100vw;
+    }
+
+    .details-panel {
+        width: 100vw;
+    }
+
+    .form-row-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .payment-options {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let map, markers = [];
+let parkingSpotMap = new Map();
+let selectedSpot = null;
+const fallbackParkingImage = `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500">
+        <defs>
+            <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#101a2d"/>
+                <stop offset="100%" stop-color="#1f2d4d"/>
+            </linearGradient>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#bg)"/>
+        <rect x="120" y="90" width="560" height="320" rx="24" stroke="#6366f1" stroke-width="8" fill="#14213d"/>
+        <circle cx="400" cy="250" r="58" fill="#10b981"/>
+        <text x="400" y="445" fill="#ffffff" font-size="42" text-anchor="middle" font-family="Arial, sans-serif">Parking Image</text>
+    </svg>`
+)}`;
+
+const bookingPanel = document.getElementById('bookingPanel');
+const detailsPanel = document.getElementById('detailsPanel');
+const bookingOverlay = document.getElementById('bookingOverlay');
+const closeBookingPanelBtn = document.getElementById('closeBookingPanel');
+const closeDetailsPanelBtn = document.getElementById('closeDetailsPanel');
+const quickBookingForm = document.getElementById('quickBookingForm');
+const searchInputEl = document.getElementById('searchInput');
+const searchBtnEl = document.getElementById('searchBtn');
+const cityFilterEl = document.getElementById('cityFilter');
+const sortByEl = document.getElementById('sortBy');
+const priceRangeEl = document.getElementById('priceRange');
+const priceValueEl = document.getElementById('priceValue');
+const resetFiltersEl = document.getElementById('resetFilters');
+const featureCctvEl = document.getElementById('hasCctv');
+const featureSecurityEl = document.getElementById('hasSecurity');
+const featureEvEl = document.getElementById('hasEv');
+const feature247El = document.getElementById('is24_7');
+const parkingTypeEls = Array.from(document.querySelectorAll('.checkbox-list input[type="checkbox"][value]'));
+
+// Initialize map
+function initResultsMap() {
+    map = new google.maps.Map(document.getElementById('resultsMap'), {
+        center: { lat: 13.0827, lng: 80.2707 },
+        zoom: 12,
+        styles: [
+            {
+                featureType: 'all',
+                elementType: 'geometry',
+                stylers: [{ color: '#1a1a25' }]
+            },
+            {
+                featureType: 'all',
+                elementType: 'labels.text.fill',
+                stylers: [{ color: '#a0a0b0' }]
+            },
+            {
+                featureType: 'water',
+                elementType: 'geometry',
+                stylers: [{ color: '#12121a' }]
+            }
+        ]
+    });
+}
+
+function getParkingImageUrl(url) {
+    if (!url || typeof url !== 'string') return fallbackParkingImage;
+    if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) return url;
+    if (url.startsWith('/')) return url;
+    return `/${url}`;
+}
+
+function buildPackageDetails(spot) {
+    const detailList = [];
+    detailList.push(`${spot.capacity || 1} slots`);
+    detailList.push(spot.is_24_7 ? '24/7 access' : 'Day access');
+    detailList.push(spot.has_security ? 'Guard support' : 'Basic security');
+    detailList.push(spot.has_cctv ? 'CCTV enabled' : 'No CCTV');
+    detailList.push(spot.has_electric_charging ? 'EV ready' : 'Standard parking');
+
+    return detailList.slice(0, 4).map(detail => `<span class="detail-chip">${detail}</span>`).join('');
+}
+
+function toRupees(value) {
+    const amount = Number(value || 0);
+    return `Rs ${amount.toFixed(2)}`;
+}
+
+function buildDetailsHighlights(spot) {
+    const list = [];
+    list.push(spot.has_cctv ? 'CCTV surveillance enabled' : 'Basic monitoring available');
+    list.push(spot.is_24_7 ? '24/7 access available' : 'Time-window based access');
+    list.push('Located near main road');
+    list.push(spot.parking_type ? `${spot.parking_type} parking layout` : 'Covered parking with lighting');
+    return list;
+}
+
+function setPaymentCardState() {
+    document.querySelectorAll('.payment-card').forEach(card => {
+        const input = card.querySelector('input[type="radio"]');
+        card.classList.toggle('active', !!input?.checked);
+    });
+}
+
+function updateBookingTotal() {
+    if (!selectedSpot) return;
+    const date = document.getElementById('bookingDate').value;
+    const start = document.getElementById('bookingStartTime').value;
+    const end = document.getElementById('bookingEndTime').value;
+    const totalEl = document.getElementById('quickBookingTotal');
+
+    if (!date || !start || !end) {
+        totalEl.textContent = toRupees(0);
+        return;
+    }
+
+    const startDt = new Date(`${date}T${start}`);
+    const endDt = new Date(`${date}T${end}`);
+    if (endDt <= startDt) {
+        totalEl.textContent = toRupees(0);
+        return;
+    }
+
+    const durationHours = Math.ceil((endDt - startDt) / (1000 * 60 * 60));
+    const rate = Number(selectedSpot.price_per_hour || 0);
+    totalEl.textContent = toRupees(durationHours * rate);
+}
+
+function openBookingPanel(spotId) {
+    const spot = parkingSpotMap.get(String(spotId));
+    if (!spot) return;
+    closeDetailsPanel();
+    selectedSpot = spot;
+
+    document.getElementById('panelParkingName').textContent = spot.name || '-';
+    document.getElementById('panelParkingLocation').textContent = `${spot.address || ''}, ${spot.city || ''}`.replace(/^,\s*/, '');
+    document.getElementById('panelParkingPrice').textContent = spot.is_paid ? `${toRupees(spot.price_per_hour)} / hr` : 'Free';
+    document.getElementById('panelParkingSlots').textContent = `${spot.capacity || 1}`;
+
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const hh = String(now.getHours()).padStart(2, '0');
+    const nextHh = String((now.getHours() + 1) % 24).padStart(2, '0');
+    document.getElementById('bookingDate').value = `${yyyy}-${mm}-${dd}`;
+    document.getElementById('bookingStartTime').value = `${hh}:00`;
+    document.getElementById('bookingEndTime').value = `${nextHh}:00`;
+
+    updateBookingTotal();
+    bookingOverlay.classList.add('active');
+    bookingPanel.classList.add('active');
+    bookingPanel.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeBookingPanel() {
+    bookingPanel.classList.remove('active');
+    bookingPanel.setAttribute('aria-hidden', 'true');
+    updateOverlayState();
+}
+
+function attachBookNowHandlers() {
+    document.querySelectorAll('.book-now-btn').forEach(btn => {
+        btn.addEventListener('click', () => openBookingPanel(btn.dataset.spotId));
+    });
+}
+
+function openDetailsPanel(spotId) {
+    const spot = parkingSpotMap.get(String(spotId));
+    if (!spot) return;
+    closeBookingPanel();
+
+    document.getElementById('detailPanelParkingName').textContent = spot.name || '-';
+    document.getElementById('detailPanelParkingLocation').textContent = `${spot.address || ''}, ${spot.city || ''}`.replace(/^,\s*/, '');
+    document.getElementById('detailPanelParkingPrice').textContent = spot.is_paid ? `${toRupees(spot.price_per_hour)} / hr` : 'Free';
+    document.getElementById('detailPanelParkingSlots').textContent = `${spot.capacity || 1}`;
+    document.getElementById('detailPanelDescription').textContent =
+        spot.description || 'Secure parking space with CCTV surveillance and easy city access.';
+
+    const highlights = buildDetailsHighlights(spot);
+    document.getElementById('detailPanelHighlights').innerHTML = highlights.map(item => `<li>${item}</li>`).join('');
+
+    bookingOverlay.classList.add('active');
+    detailsPanel.classList.add('active');
+    detailsPanel.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeDetailsPanel() {
+    detailsPanel.classList.remove('active');
+    detailsPanel.setAttribute('aria-hidden', 'true');
+    updateOverlayState();
+}
+
+function attachDetailsHandlers() {
+    document.querySelectorAll('.details-btn').forEach(btn => {
+        btn.addEventListener('click', () => openDetailsPanel(btn.dataset.spotId));
+    });
+}
+
+function updateOverlayState() {
+    const anyOpen = bookingPanel.classList.contains('active') || detailsPanel.classList.contains('active');
+    bookingOverlay.classList.toggle('active', anyOpen);
+    document.body.style.overflow = anyOpen ? 'hidden' : '';
+}
+
+async function processPayment(method, amount) {
+    // Keep integration-safe by using a mock flow when Razorpay wiring is not available.
+    await new Promise(resolve => setTimeout(resolve, 500));
+    return {
+        status: 'paid',
+        method: method,
+        amount: amount,
+        reference: `MOCK-${Date.now()}`
+    };
+}
+
+function getSelectedParkingType() {
+    const selected = parkingTypeEls.find(el => el.checked);
+    return selected ? selected.value : '';
+}
+
+function buildQueryParamsFromControls() {
+    const params = new URLSearchParams();
+
+    const searchTerm = (searchInputEl?.value || '').trim();
+    if (searchTerm) params.set('search', searchTerm);
+
+    const city = cityFilterEl?.value || '';
+    if (city) params.set('city', city);
+
+    const ordering = sortByEl?.value || '';
+    if (ordering) params.set('ordering', ordering);
+
+    const maxPrice = priceRangeEl?.value || '';
+    if (maxPrice) params.set('max_price', maxPrice);
+
+    const parkingType = getSelectedParkingType();
+    if (parkingType) params.set('parking_type', parkingType);
+
+    if (featureCctvEl?.checked) params.set('has_cctv', 'true');
+    if (featureSecurityEl?.checked) params.set('has_security', 'true');
+    if (featureEvEl?.checked) params.set('has_electric_charging', 'true');
+    if (feature247El?.checked) params.set('is_24_7', 'true');
+
+    return params;
+}
+
+function hydrateControlsFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+
+    if (searchInputEl) searchInputEl.value = params.get('search') || params.get('q') || '';
+    if (cityFilterEl) cityFilterEl.value = params.get('city') || '';
+    if (sortByEl) sortByEl.value = params.get('ordering') || '-created_at';
+    if (priceRangeEl) {
+        priceRangeEl.value = params.get('max_price') || priceRangeEl.value;
+        if (priceValueEl) priceValueEl.textContent = `Rs ${priceRangeEl.value}/hr`;
+    }
+
+    const type = params.get('parking_type');
+    if (type) {
+        parkingTypeEls.forEach(el => {
+            el.checked = el.value === type;
+        });
+    }
+
+    if (featureCctvEl) featureCctvEl.checked = params.get('has_cctv') === 'true';
+    if (featureSecurityEl) featureSecurityEl.checked = params.get('has_security') === 'true';
+    if (featureEvEl) featureEvEl.checked = params.get('has_electric_charging') === 'true';
+    if (feature247El) feature247El.checked = params.get('is_24_7') === 'true';
+}
+
+function syncUrlWithControls() {
+    const params = buildQueryParamsFromControls();
+    const query = params.toString();
+    const next = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+    history.replaceState(null, '', next);
+}
+
+function bindSearchControls() {
+    searchBtnEl?.addEventListener('click', () => {
+        syncUrlWithControls();
+        loadParkingResults();
+    });
+
+    searchInputEl?.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            syncUrlWithControls();
+            loadParkingResults();
+        }
+    });
+
+    cityFilterEl?.addEventListener('change', () => {
+        syncUrlWithControls();
+        loadParkingResults();
+    });
+
+    sortByEl?.addEventListener('change', () => {
+        syncUrlWithControls();
+        loadParkingResults();
+    });
+
+    priceRangeEl?.addEventListener('input', () => {
+        if (priceValueEl) priceValueEl.textContent = `Rs ${priceRangeEl.value}/hr`;
+    });
+    priceRangeEl?.addEventListener('change', () => {
+        syncUrlWithControls();
+        loadParkingResults();
+    });
+
+    parkingTypeEls.forEach(el => {
+        el.addEventListener('change', () => {
+            if (el.checked) {
+                parkingTypeEls.forEach(other => {
+                    if (other !== el) other.checked = false;
+                });
+            }
+            syncUrlWithControls();
+            loadParkingResults();
+        });
+    });
+
+    [featureCctvEl, featureSecurityEl, featureEvEl, feature247El].forEach(el => {
+        el?.addEventListener('change', () => {
+            syncUrlWithControls();
+            loadParkingResults();
+        });
+    });
+
+    resetFiltersEl?.addEventListener('click', () => {
+        if (searchInputEl) searchInputEl.value = '';
+        if (cityFilterEl) cityFilterEl.value = '';
+        if (sortByEl) sortByEl.value = '-created_at';
+        if (priceRangeEl) priceRangeEl.value = '200';
+        if (priceValueEl) priceValueEl.textContent = 'Rs 200/hr';
+        parkingTypeEls.forEach(el => { el.checked = false; });
+        if (featureCctvEl) featureCctvEl.checked = false;
+        if (featureSecurityEl) featureSecurityEl.checked = false;
+        if (featureEvEl) featureEvEl.checked = false;
+        if (feature247El) feature247El.checked = false;
+
+        history.replaceState(null, '', window.location.pathname);
+        loadParkingResults();
+    });
+}
+
+// Load parking results
+async function loadParkingResults() {
+    const grid = document.getElementById('gridView');
+    
+    try {
+        const params = buildQueryParamsFromControls();
+        const response = await fetch(`/api/parking/spots/?${params.toString()}`);
+        const data = await response.json();
+        
+        document.getElementById('resultsCount').textContent = `${data.count || data.length} results found`;
+        
+        if (data.results?.length === 0 || data.length === 0) {
+            grid.innerHTML = `
+                <div class="empty-state" style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+                    <i class="fas fa-search" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+                    <p>No parking spots found</p>
+                </div>
+            `;
+            return;
+        }
+        
+        const spots = data.results || data;
+        parkingSpotMap.clear();
+        spots.forEach(spot => parkingSpotMap.set(String(spot.id), spot));
+        
+        grid.innerHTML = spots.map(spot => `
+            <div class="parking-card">
+                <div class="parking-image">
+                    <img src="${getParkingImageUrl(spot.main_image)}" alt="${spot.name}" onerror="this.onerror=null;this.src='${fallbackParkingImage}'">
+                    ${spot.is_paid ? '' : '<span class="parking-badge">Free</span>'}
+                </div>
+                <div class="parking-info">
+                    <h4>${spot.name}</h4>
+                    <div class="parking-location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>${spot.city}</span>
+                    </div>
+                    <div class="parking-meta">
+                        <span class="parking-price">
+                            ${spot.is_paid ? '₹' + spot.price_per_hour : 'Free'}
+                            ${spot.is_paid ? '<span>/hr</span>' : ''}
+                        </span>
+                        <span class="parking-rating">
+                            <i class="fas fa-star"></i>
+                            ${spot.rating || '0.0'}
+                        </span>
+                    </div>
+                    <div class="parking-features">
+                        ${spot.has_cctv ? '<span class="feature-tag"><i class="fas fa-video"></i> CCTV</span>' : ''}
+                        ${spot.has_security ? '<span class="feature-tag"><i class="fas fa-shield-alt"></i> Security</span>' : ''}
+                        ${spot.has_electric_charging ? '<span class="feature-tag"><i class="fas fa-charging-station"></i> EV</span>' : ''}
+                        ${spot.is_24_7 ? '<span class="feature-tag"><i class="fas fa-clock"></i> 24/7</span>' : ''}
+                    </div>
+                    <div class="package-details">
+                        ${buildPackageDetails(spot)}
+                    </div>
+                    <div class="parking-actions">
+                        <button class="btn btn-ghost btn-sm details-btn" type="button" data-spot-id="${spot.id}">Details</button>
+                        <button class="btn btn-primary btn-sm book-now-btn" type="button" data-spot-id="${spot.id}">
+                            <i class="fas fa-calendar-check"></i> Book Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        attachBookNowHandlers();
+        attachDetailsHandlers();
+        
+        // Add markers to map
+        if (map) {
+            markers.forEach(m => m.setMap(null));
+            markers = [];
+            
+            spots.forEach(spot => {
+                const marker = new google.maps.Marker({
+                    position: { lat: parseFloat(spot.latitude), lng: parseFloat(spot.longitude) },
+                    map: map,
+                    title: spot.name,
+                    icon: {
+                        url: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzYzNjZmMSI+PHBhdGggZD0iTTEyIDJDOC4xMyAyIDUgNS4xMyA1IDljMCA1LjI1IDcgMTMgNyAxM3M3LTcuNzUgNy0xM2MwLTMuODctMy4xMy03LTctN3ptMCA5LjVjLTEuMzggMC0yLjUtMS4xMi0yLjUtMi41czEuMTItMi41IDIuNS0yLjUgMi41IDEuMTIgMi41IDIuNS0xLjEyIDIuNS0yLjUgMi41eiIvPjwvc3ZnPg==',
+                        scaledSize: new google.maps.Size(30, 30)
+                    }
+                });
+                markers.push(marker);
+            });
+        }
+    } catch (error) {
+        console.error('Error loading parking:', error);
+        grid.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Error loading results</p>';
+    }
+}
+
+// View toggle
+document.querySelectorAll('.view-toggle button').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.view-toggle button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        const view = btn.dataset.view;
+        document.getElementById('gridView').classList.toggle('active', view === 'grid');
+        document.getElementById('mapView').classList.toggle('active', view === 'map');
+        
+        if (view === 'map' && !map) {
+            initResultsMap();
+        }
+    });
+});
+
+closeBookingPanelBtn?.addEventListener('click', closeBookingPanel);
+closeDetailsPanelBtn?.addEventListener('click', closeDetailsPanel);
+bookingOverlay?.addEventListener('click', () => {
+    closeBookingPanel();
+    closeDetailsPanel();
+});
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+        closeBookingPanel();
+        closeDetailsPanel();
+    }
+});
+
+document.getElementById('bookingDate')?.addEventListener('change', updateBookingTotal);
+document.getElementById('bookingStartTime')?.addEventListener('change', updateBookingTotal);
+document.getElementById('bookingEndTime')?.addEventListener('change', updateBookingTotal);
+document.querySelectorAll('input[name="payment_method"]').forEach(input => {
+    input.addEventListener('change', setPaymentCardState);
+});
+
+quickBookingForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    if (!selectedSpot) {
+        Toast.error('Please select a parking package first.');
+        return;
+    }
+
+    if (!ParkSpotShare.Auth.isLoggedIn()) {
+        Toast.warning('Please login to continue booking.');
+        return;
+    }
+
+    const bookingDate = document.getElementById('bookingDate').value;
+    const startTime = document.getElementById('bookingStartTime').value;
+    const endTime = document.getElementById('bookingEndTime').value;
+    const paymentMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'upi';
+
+    const startDatetime = `${bookingDate}T${startTime}`;
+    const endDatetime = `${bookingDate}T${endTime}`;
+    const startDt = new Date(startDatetime);
+    const endDt = new Date(endDatetime);
+
+    if (isNaN(startDt.getTime()) || isNaN(endDt.getTime()) || endDt <= startDt) {
+        Toast.error('Please provide a valid date and time range.');
+        return;
+    }
+
+    const hours = Math.ceil((endDt - startDt) / (1000 * 60 * 60));
+    const amount = hours * Number(selectedSpot.price_per_hour || 0);
+    const confirmBtn = document.getElementById('confirmBookingBtn');
+    const oldBtnText = confirmBtn.innerHTML;
+    confirmBtn.disabled = true;
+    confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+    try {
+        const payload = {
+            parking: selectedSpot.id,
+            start_time: startDatetime,
+            end_time: endDatetime,
+            vehicle_number: 'TEMP-0001',
+            vehicle_type: 'car',
+            notes: `Payment method: ${paymentMethod}`,
+        };
+
+        if (paymentMethod === 'upi') {
+            const booking = await ParkSpotShare.API.post('/bookings/create/', payload);
+            if (!booking?.id) {
+                throw new Error('Booking created but payment session unavailable.');
+            }
+            window.location.href = `/bookings/${booking.id}/upi-payment/`;
+            return;
+        }
+
+        const payment = await processPayment(paymentMethod, amount);
+        payload.notes = `Payment method: ${paymentMethod}; payment_ref: ${payment.reference}`;
+        await ParkSpotShare.API.post('/bookings/create/', payload);
+        Toast.success('Booking confirmed successfully.');
+        closeBookingPanel();
+    } catch (error) {
+        Toast.error(error.message || 'Booking failed. Please try again.');
+    } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.innerHTML = oldBtnText;
+    }
+});
+
+// Load on page load
+document.addEventListener('DOMContentLoaded', () => {
+    setPaymentCardState();
+    hydrateControlsFromUrl();
+    bindSearchControls();
+    loadParkingResults();
+});
+</script>
+{% endblock %}

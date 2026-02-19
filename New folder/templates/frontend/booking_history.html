@@ -1,0 +1,381 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Booking History - ParkSpotShare{% endblock %}
+
+{% block content %}
+<section class="booking-history-section">
+    <div class="booking-history-container">
+        <div class="page-header">
+            <h1>My Booking History</h1>
+            <p>View and manage all your parking reservations</p>
+        </div>
+        
+        <div class="bookings-tabs">
+            <button class="tab-btn active" data-tab="all">All Bookings</button>
+            <button class="tab-btn" data-tab="active">Active</button>
+            <button class="tab-btn" data-tab="completed">Completed</button>
+            <button class="tab-btn" data-tab="cancelled">Cancelled</button>
+        </div>
+        
+        <div class="bookings-content">
+            <div class="bookings-table-container glass">
+                <table class="bookings-table">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Parking</th>
+                            <th>Date & Time</th>
+                            <th>Vehicle</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingsTableBody">
+                        <tr>
+                            <td colspan="7" class="empty-cell">
+                                <div class="empty-state">
+                                    <i class="fas fa-calendar"></i>
+                                    <p>No bookings found</p>
+                                    <a href="/search/" class="btn btn-primary">Find Parking</a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.booking-history-section {
+    padding: 100px 2rem 4rem;
+    min-height: 100vh;
+}
+
+.booking-history-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.page-header {
+    margin-bottom: 2rem;
+}
+
+.page-header h1 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.page-header p {
+    color: var(--text-secondary);
+}
+
+.bookings-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.tab-btn {
+    padding: 0.75rem 1.5rem;
+    background: var(--bg-tertiary);
+    border: none;
+    border-radius: 50px;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.tab-btn.active,
+.tab-btn:hover {
+    background: var(--accent-primary);
+    color: white;
+}
+
+.bookings-table-container {
+    border-radius: var(--border-radius);
+    overflow: hidden;
+}
+
+.bookings-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.bookings-table th {
+    padding: 1rem;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    background: var(--bg-tertiary);
+}
+
+.bookings-table td {
+    padding: 1.5rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bookings-table tr:last-child td {
+    border-bottom: none;
+}
+
+.booking-id {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--accent-primary);
+}
+
+.parking-info h4 {
+    font-size: 1rem;
+    margin-bottom: 0.25rem;
+}
+
+.parking-info p {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.datetime {
+    font-size: 0.875rem;
+}
+
+.datetime .date {
+    font-weight: 500;
+}
+
+.datetime .time {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.vehicle-info {
+    font-size: 0.875rem;
+}
+
+.vehicle-info .type {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.amount {
+    font-weight: 600;
+    font-size: 1.125rem;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.status-badge.pending {
+    background: var(--accent-warning);
+    color: #000;
+}
+
+.status-badge.confirmed,
+.status-badge.active {
+    background: var(--accent-success);
+}
+
+.status-badge.completed {
+    background: var(--text-muted);
+}
+
+.status-badge.cancelled {
+    background: var(--accent-danger);
+}
+
+.action-btns {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.action-btn {
+    padding: 0.5rem;
+    background: var(--bg-tertiary);
+    border: none;
+    border-radius: var(--border-radius-sm);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.action-btn:hover {
+    background: var(--accent-primary);
+    color: white;
+}
+
+.empty-cell {
+    text-align: center;
+    padding: 4rem !important;
+}
+
+.empty-cell .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.empty-state i {
+    font-size: 3rem;
+    color: var(--text-muted);
+}
+
+@media (max-width: 968px) {
+    .bookings-table {
+        display: block;
+        overflow-x: auto;
+    }
+    
+    .bookings-table th,
+    .bookings-table td {
+        white-space: nowrap;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let allBookings = [];
+
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        const filter = btn.dataset.tab;
+        renderBookings(filter);
+    });
+});
+
+async function loadBookings() {
+    try {
+        const bookings = await ParkSpotShare.API.get('/bookings/');
+        allBookings = bookings;
+        renderBookings('all');
+    } catch (error) {
+        console.error('Error loading bookings:', error);
+        document.getElementById('bookingsTableBody').innerHTML = `
+            <tr>
+                <td colspan="7" class="empty-cell">
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <p>Error loading bookings</p>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }
+}
+
+function renderBookings(filter) {
+    const tbody = document.getElementById('bookingsTableBody');
+    
+    let filtered = allBookings;
+    if (filter !== 'all') {
+        filtered = allBookings.filter(b => b.status === filter);
+    }
+    
+    if (filtered.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty-cell">
+                    <div class="empty-state">
+                        <i class="fas fa-calendar"></i>
+                        <p>No ${filter} bookings found</p>
+                        ${filter === 'all' ? '<a href="/search/" class="btn btn-primary">Find Parking</a>' : ''}
+                    </div>
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = filtered.map(booking => `
+        <tr>
+            <td>
+                <span class="booking-id">#${booking.booking_code}</span>
+            </td>
+            <td>
+                <div class="parking-info">
+                    <h4>${booking.parking_details?.name || 'Unknown'}</h4>
+                    <p>${booking.parking_details?.city || ''}</p>
+                </div>
+            </td>
+            <td>
+                <div class="datetime">
+                    <div class="date">${new Date(booking.start_time).toLocaleDateString()}</div>
+                    <div class="time">${new Date(booking.start_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} - ${new Date(booking.end_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                </div>
+            </td>
+            <td>
+                <div class="vehicle-info">
+                    <div>${booking.vehicle_number}</div>
+                    <div class="type">${booking.vehicle_type}</div>
+                </div>
+            </td>
+            <td>
+                <span class="amount">₹${booking.total_amount}</span>
+            </td>
+            <td>
+                <span class="status-badge ${booking.status}">${booking.status}</span>
+            </td>
+            <td>
+                <div class="action-btns">
+                    <button class="action-btn" onclick="viewBooking(${booking.id})" title="View">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    ${booking.status === 'pending' || booking.status === 'confirmed' ? `
+                        <button class="action-btn" onclick="cancelBooking(${booking.id})" title="Cancel">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+async function cancelBooking(id) {
+    if (!confirm('Are you sure you want to cancel this booking?')) return;
+    
+    try {
+        await ParkSpotShare.API.post(`/bookings/${id}/cancel/`);
+        Toast.success('Booking cancelled successfully');
+        loadBookings();
+    } catch (error) {
+        Toast.error('Failed to cancel booking');
+    }
+}
+
+function viewBooking(id) {
+    // Open booking details modal or navigate to details page
+    Toast.info('Booking details feature coming soon');
+}
+
+// Load on page load
+document.addEventListener('DOMContentLoaded', () => {
+    if (ParkSpotShare.Auth.isLoggedIn()) {
+        loadBookings();
+    } else {
+        window.location.href = '/login/';
+    }
+});
+</script>
+{% endblock %}

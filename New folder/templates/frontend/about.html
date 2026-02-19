@@ -1,0 +1,217 @@
+﻿{% extends 'frontend/base.html' %}
+{% load static %}
+
+{% block title %}About Our Parking Platform{% endblock %}
+
+{% block extra_css %}
+<style>
+.about-hero {
+    min-height: 66vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 9rem 2rem 5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.about-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.2) 0%, transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.18) 0%, transparent 45%);
+    z-index: 0;
+}
+
+.about-hero .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+}
+
+.about-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem 2rem;
+}
+
+.about-card {
+    border-radius: 22px;
+    padding: 2rem;
+    border: 1px solid var(--border-color);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.about-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-hover);
+}
+
+.about-points {
+    list-style: none;
+    margin-top: 1.2rem;
+    display: grid;
+    gap: 0.85rem;
+}
+
+.about-points li {
+    display: flex;
+    gap: 0.65rem;
+    color: var(--text-secondary);
+}
+
+.about-points i {
+    color: var(--primary-color);
+    margin-top: 0.25rem;
+}
+
+.team-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.team-card {
+    border-radius: 22px;
+    padding: 1.8rem 1.5rem;
+    border: 1px solid var(--border-color);
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.team-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-hover);
+}
+
+.team-avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    padding: 2px;
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+}
+
+.team-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.team-role {
+    display: block;
+    color: var(--primary-color);
+    font-weight: 600;
+    margin-top: 0.35rem;
+}
+
+.team-desc {
+    margin-top: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+@media (max-width: 1024px) {
+    .team-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .about-grid,
+    .team-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .about-hero {
+        min-height: 56vh;
+        padding-top: 8rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="about-hero">
+    <div class="hero-content">
+        <div class="hero-badge glass" data-animate="fade-up">
+            <span class="badge-icon"><i class="fas fa-building"></i></span>
+            <span data-i18n="about.badge">Smart Parking Platform</span>
+        </div>
+        <h1 class="hero-title" data-animate="fade-up" data-delay="0.1">
+            <span data-i18n="about.hero_title_prefix">About Our</span> <span class="gradient-text" data-i18n="about.hero_title_highlight">Parking Platform</span>
+        </h1>
+        <p class="hero-subtitle" data-animate="fade-up" data-delay="0.2" data-i18n="about.hero_subtitle">
+            We build intelligent parking experiences that combine real-time discovery, instant booking, and secure digital payments for cities across Tamil Nadu.
+        </p>
+    </div>
+</section>
+
+<section class="about-grid">
+    <article class="about-card glass" data-animate="fade-right">
+        <h2 class="section-title" data-i18n="about.what_we_do_title">What We Do</h2>
+        <p class="section-subtitle" data-i18n="about.what_we_do_desc">
+            ParkSpotShare helps drivers discover trusted parking spaces faster and helps owners monetize available space through a reliable digital platform.
+        </p>
+        <ul class="about-points">
+            <li><i class="fas fa-check-circle"></i> <span data-i18n="about.point_1">Smart parking system with city-level discovery</span></li>
+            <li><i class="fas fa-check-circle"></i> <span data-i18n="about.point_2">Easy booking flow with real-time availability</span></li>
+            <li><i class="fas fa-check-circle"></i> <span data-i18n="about.point_3">Secure payments and transparent pricing</span></li>
+            <li><i class="fas fa-check-circle"></i> <span data-i18n="about.point_4">Smooth owner and user dashboard experience</span></li>
+        </ul>
+    </article>
+    <article class="about-card glass" data-animate="fade-left" data-delay="0.1">
+        <h2 class="section-title" data-i18n="about.vision_title">Our Vision</h2>
+        <p class="section-subtitle" data-i18n="about.vision_desc">
+            Our goal is to reduce parking stress in urban areas by creating a dependable booking ecosystem that is fast, safe, and simple for every user.
+        </p>
+        <ul class="about-points">
+            <li><i class="fas fa-arrow-right"></i> <span data-i18n="about.vision_point_1">Reduce traffic caused by parking search</span></li>
+            <li><i class="fas fa-arrow-right"></i> <span data-i18n="about.vision_point_2">Improve utilization of private parking assets</span></li>
+            <li><i class="fas fa-arrow-right"></i> <span data-i18n="about.vision_point_3">Deliver consistent premium UX on web and mobile</span></li>
+            <li><i class="fas fa-arrow-right"></i> <span data-i18n="about.vision_point_4">Build a scalable parking network for growth</span></li>
+        </ul>
+    </article>
+</section>
+
+<section class="team-section">
+    <div class="section-header" data-animate="fade-up">
+        <span class="section-badge" data-i18n="about.team_badge">Our Team</span>
+        <h2 class="section-title"><span data-i18n="about.team_title_prefix">People Behind</span> <span class="gradient-text">ParkSpotShare</span></h2>
+        <p class="section-subtitle" data-i18n="about.team_subtitle">Core team driving product, design, and engineering excellence</p>
+    </div>
+
+    <div class="team-grid">
+        {% for member in team_members %}
+        <article class="team-card glass" data-animate="fade-up">
+            <div class="team-avatar">
+                <img
+                    src="{% if member.image %}{{ member.image }}{% else %}https://api.dicebear.com/7.x/initials/svg?seed={{ member.avatar_seed }}{% endif %}"
+                    alt="{{ member.name }}"
+                    loading="lazy"
+                >
+            </div>
+            <h3>{{ member.name }}</h3>
+            <span class="team-role">{{ member.role }}</span>
+            <p class="team-desc">{{ member.description }}</p>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+

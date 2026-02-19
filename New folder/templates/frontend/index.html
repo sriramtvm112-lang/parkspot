@@ -1,0 +1,916 @@
+{% extends 'frontend/base.html' %}
+{% load static %}
+
+{% block title %}ParkSpotShare - Find & Book Parking Spaces{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div class="grid-pattern"></div>
+    </div>
+    
+    <div class="hero-content">
+        <div class="hero-badge" data-animate="fade-up">
+            <span class="badge-icon"><i class="fas fa-sparkles"></i></span>
+            <span>Smart Parking Platform</span>
+        </div>
+        
+        <h1 class="hero-title" data-animate="fade-up" data-delay="0.1">
+            Find & Book <span class="gradient-text">Perfect Parking</span><br>
+            In Seconds
+        </h1>
+        
+        <p class="hero-subtitle" data-animate="fade-up" data-delay="0.2">
+            The smart way to park. Discover thousands of parking spaces near you.<br>
+            Book instantly with secure payment.
+        </p>
+        
+        <div class="hero-stats" data-animate="fade-up" data-delay="0.3">
+            <div class="stat-item">
+                <span class="stat-number" data-count="10000">0</span>
+                <span class="stat-label">Parking Spots</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" data-count="50000">0</span>
+                <span class="stat-label">Happy Users</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" data-count="100">0</span>
+                <span class="stat-suffix">+</span>
+                <span class="stat-label">Cities</span>
+            </div>
+        </div>
+        
+        <div class="hero-search glass" data-animate="scale-up" data-delay="0.4">
+            <div class="search-input-group">
+                <i class="fas fa-map-marker-alt search-icon"></i>
+                <input type="text" id="heroSearch" placeholder="Where do you need parking?">
+                <button class="btn btn-primary btn-lg" id="heroSearchBtn">
+                    <i class="fas fa-search"></i>
+                    <span>Search</span>
+                </button>
+            </div>
+            <div class="search-filters">
+                <button class="filter-chip active" data-filter="all">All</button>
+                <button class="filter-chip" data-filter="indoor">Indoor</button>
+                <button class="filter-chip" data-filter="outdoor">Outdoor</button>
+                <button class="filter-chip" data-filter="ev">EV Charging</button>
+                <button class="filter-chip" data-filter="24-7">24/7</button>
+            </div>
+        </div>
+        
+        <div class="hero-cta" data-animate="fade-up" data-delay="0.5">
+            <a href="{% url 'register' %}?role=owner" class="btn btn-glass">
+                <i class="fas fa-plus-circle"></i>
+                List Your Parking Space
+            </a>
+        </div>
+    </div>
+    
+    <div class="hero-visual" data-animate="fade-left" data-delay="0.3">
+        <div class="phone-mockup">
+            <div class="phone-screen">
+                <div class="map-preview">
+                    <div class="map-pin pin-1"><i class="fas fa-parking"></i></div>
+                    <div class="map-pin pin-2"><i class="fas fa-parking"></i></div>
+                    <div class="map-pin pin-3 active"><i class="fas fa-parking"></i></div>
+                    <div class="map-pin pin-4"><i class="fas fa-parking"></i></div>
+                    <div class="pulse-ring"></div>
+                </div>
+                <div class="parking-card-preview">
+                    <div class="preview-image"></div>
+                    <div class="preview-info">
+                        <h4>City Center Parking</h4>
+                        <p><i class="fas fa-map-marker-alt"></i> 0.5 km away</p>
+                        <span class="preview-price">₹50/hr</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="floating-card card-1 glass">
+            <i class="fas fa-shield-alt"></i>
+            <span>Secure Parking</span>
+        </div>
+        <div class="floating-card card-2 glass">
+            <i class="fas fa-bolt"></i>
+            <span>Instant Booking</span>
+        </div>
+        <div class="floating-card card-3 glass">
+            <i class="fas fa-star"></i>
+            <span>4.9 Rating</span>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features" id="features">
+    <div class="section-header" data-animate="fade-up">
+        <span class="section-badge">Why Choose Us</span>
+        <h2 class="section-title">Parking Made <span class="gradient-text">Simple</span></h2>
+        <p class="section-subtitle">Experience the future of parking with our innovative platform</p>
+    </div>
+    
+    <div class="features-grid">
+        <div class="feature-card neumorph" data-animate="fade-up" data-delay="0">
+            <div class="feature-icon">
+                <i class="fas fa-search-location"></i>
+            </div>
+            <h3>Smart Search</h3>
+            <p>Find parking by location, price, amenities, and availability. Our smart tools help you discover the perfect spot.</p>
+            <div class="feature-shine"></div>
+        </div>
+        
+        <div class="feature-card neumorph" data-animate="fade-up" data-delay="0.1">
+            <div class="feature-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <h3>Instant Booking</h3>
+            <p>Book your parking spot in seconds. No more circling blocks or worrying about availability.</p>
+            <div class="feature-shine"></div>
+        </div>
+        
+        <div class="feature-card neumorph" data-animate="fade-up" data-delay="0.2">
+            <div class="feature-icon">
+                <i class="fas fa-robot"></i>
+            </div>
+            <h3>Smart Assistant</h3>
+            <p>Get help from our chatbot to find parking, make bookings, and answer your questions 24/7.</p>
+            <div class="feature-shine"></div>
+        </div>
+        
+        <div class="feature-card neumorph" data-animate="fade-up" data-delay="0.3">
+            <div class="feature-icon">
+                <i class="fas fa-rupee-sign"></i>
+            </div>
+            <h3>Best Prices</h3>
+            <p>Compare prices and find the best deals. No hidden fees - what you see is what you pay.</p>
+            <div class="feature-shine"></div>
+        </div>
+        
+        <div class="feature-card neumorph" data-animate="fade-up" data-delay="0.4">
+            <div class="feature-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h3>Verified Spaces</h3>
+            <p>All parking spaces are verified by our team. Read reviews from real users before booking.</p>
+            <div class="feature-shine"></div>
+        </div>
+        
+        <div class="feature-card neumorph" data-animate="fade-up" data-delay="0.5">
+            <div class="feature-icon">
+                <i class="fas fa-mobile-alt"></i>
+            </div>
+            <h3>Mobile Ready</h3>
+            <p>Book and manage your parking on the go. Our mobile-first design works on any device.</p>
+            <div class="feature-shine"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Parking Section -->
+<section class="featured-parking" id="featured">
+    <div class="section-header" data-animate="fade-up">
+        <span class="section-badge">Popular Now</span>
+        <h2 class="section-title">Featured <span class="gradient-text">Parking</span></h2>
+        <p class="section-subtitle">Top-rated parking spaces in your area</p>
+    </div>
+    
+    <div class="parking-carousel" id="featuredParking">
+        <!-- Parking cards will be loaded dynamically -->
+        <div class="loading-skeleton">
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+        </div>
+    </div>
+    
+    <div class="section-cta" data-animate="fade-up">
+        <a href="{% url 'parking-search' %}" class="btn btn-primary btn-lg">
+            View All Parking
+            <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="how-it-works" id="how-it-works">
+    <div class="section-header" data-animate="fade-up">
+        <span class="section-badge">Simple Steps</span>
+        <h2 class="section-title">How It <span class="gradient-text">Works</span></h2>
+        <p class="section-subtitle">Get parking in 4 easy steps</p>
+    </div>
+    
+    <div class="steps-container">
+        <div class="step-card" data-animate="fade-up" data-delay="0">
+            <div class="step-number">01</div>
+            <div class="step-icon">
+                <i class="fas fa-search"></i>
+            </div>
+            <h3>Search</h3>
+            <p>Enter your location and find available parking spots nearby</p>
+            <div class="step-connector"></div>
+        </div>
+        
+        <div class="step-card" data-animate="fade-up" data-delay="0.15">
+            <div class="step-number">02</div>
+            <div class="step-icon">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <h3>Select</h3>
+            <p>Choose your dates, times, and the perfect parking spot</p>
+            <div class="step-connector"></div>
+        </div>
+        
+        <div class="step-card" data-animate="fade-up" data-delay="0.3">
+            <div class="step-number">03</div>
+            <div class="step-icon">
+                <i class="fas fa-credit-card"></i>
+            </div>
+            <h3>Book</h3>
+            <p>Complete secure payment and get instant confirmation</p>
+            <div class="step-connector"></div>
+        </div>
+        
+        <div class="step-card" data-animate="fade-up" data-delay="0.45">
+            <div class="step-number">04</div>
+            <div class="step-icon">
+                <i class="fas fa-car"></i>
+            </div>
+            <h3>Park</h3>
+            <p>Arrive and park with GPS navigation to your spot</p>
+        </div>
+    </div>
+</section>
+
+<!-- For Owners Section -->
+<section class="for-owners" id="for-owners">
+    <div class="owners-container">
+        <div class="owners-content" data-animate="fade-right">
+            <span class="section-badge">For Owners</span>
+            <h2 class="section-title">Turn Your Empty Space Into <span class="gradient-text">Income</span></h2>
+            <p class="section-subtitle">List your parking space and start earning today. Join thousands of parking space owners.</p>
+            
+            <div class="owner-benefits">
+                <div class="benefit-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span>List your space in minutes</span>
+                </div>
+                <div class="benefit-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Set your own prices</span>
+                </div>
+                <div class="benefit-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Secure payments directly to your account</span>
+                </div>
+                <div class="benefit-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span>24/7 owner dashboard and support</span>
+                </div>
+            </div>
+            
+            <div class="owners-cta">
+                <a href="{% url 'register' %}?role=owner" class="btn btn-primary btn-lg">
+                    Become an Owner
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <a href="#" class="btn btn-ghost btn-lg">Learn More</a>
+            </div>
+        </div>
+        
+        <div class="owners-visual" data-animate="fade-left">
+            <div class="earnings-card glass">
+                <div class="earnings-header">
+                    <i class="fas fa-wallet"></i>
+                    <span>Monthly Earnings</span>
+                </div>
+                <div class="earnings-amount">₹25,000</div>
+                <div class="earnings-chart">
+                    <div class="chart-bar" style="height: 40%"></div>
+                    <div class="chart-bar" style="height: 65%"></div>
+                    <div class="chart-bar" style="height: 45%"></div>
+                    <div class="chart-bar" style="height: 80%"></div>
+                    <div class="chart-bar active" style="height: 95%"></div>
+                    <div class="chart-bar" style="height: 70%"></div>
+                </div>
+            </div>
+            
+            <div class="stats-card glass">
+                <div class="stat-row">
+                    <span class="stat-label">Active Bookings</span>
+                    <span class="stat-value">12</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Total Spots</span>
+                    <span class="stat-value">3</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Rating</span>
+                    <span class="stat-value">4.9 <i class="fas fa-star"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="testimonials" id="testimonials">
+    <div class="section-header" data-animate="fade-up">
+        <span class="section-badge">Testimonials</span>
+        <h2 class="section-title">What Our <span class="gradient-text">Users Say</span></h2>
+        <p class="section-subtitle">Trusted by thousands of happy parkers</p>
+    </div>
+    
+    <div class="testimonials-grid">
+        <div class="testimonial-card glass" data-animate="fade-up" data-delay="0">
+            <div class="testimonial-rating">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+            </div>
+            <p class="testimonial-text">"ParkSpotShare has completely changed how I find parking. The assistant helped me find a perfect spot near my office. Highly recommended!"</p>
+            <div class="testimonial-author">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Rahul" alt="Rahul" class="author-avatar">
+                <div class="author-info">
+                    <h4>Rahul Sharma</h4>
+                    <span>Software Engineer, Bangalore</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="testimonial-card glass" data-animate="fade-up" data-delay="0.1">
+            <div class="testimonial-rating">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+            </div>
+            <p class="testimonial-text">"As a parking space owner, I've been earning an extra ₹20,000 per month. The platform is easy to use and payments are always on time."</p>
+            <div class="testimonial-author">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Priya" alt="Priya" class="author-avatar">
+                <div class="author-info">
+                    <h4>Priya Patel</h4>
+                    <span>Business Owner, Mumbai</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="testimonial-card glass" data-animate="fade-up" data-delay="0.2">
+            <div class="testimonial-rating">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+            </div>
+            <p class="testimonial-text">"The real-time availability feature is a game-changer. I can see exactly which spots are open before I even leave my house."</p>
+            <div class="testimonial-author">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Arjun" alt="Arjun" class="author-avatar">
+                <div class="author-info">
+                    <h4>Arjun Kumar</h4>
+                    <span>Marketing Manager, Delhi</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Cities Section -->
+<section class="cities" id="cities">
+    <div class="section-header" data-animate="fade-up">
+        <span class="section-badge">Locations</span>
+        <h2 class="section-title">Popular <span class="gradient-text">Cities</span></h2>
+        <p class="section-subtitle">Find parking in major cities across India</p>
+    </div>
+    
+    <div class="cities-grid">
+        <a href="{% url 'parking-search' %}?city=Chennai" class="city-card" data-animate="fade-up" data-delay="0">
+            <div class="city-image">
+                <img src="https://images.unsplash.com/photo-1582510003544-4d00b7e74208?w=400" alt="Chennai">
+            </div>
+            <div class="city-info">
+                <h3>Chennai</h3>
+                <p>2,500+ spots</p>
+            </div>
+        </a>
+        
+        <a href="{% url 'parking-search' %}?city=Bangalore" class="city-card" data-animate="fade-up" data-delay="0.1">
+            <div class="city-image">
+                <img src="https://images.unsplash.com/photo-1595658658481-d50d3c27f843?w=400" alt="Bangalore">
+            </div>
+            <div class="city-info">
+                <h3>Bangalore</h3>
+                <p>3,200+ spots</p>
+            </div>
+        </a>
+        
+        <a href="{% url 'parking-search' %}?city=Mumbai" class="city-card" data-animate="fade-up" data-delay="0.2">
+            <div class="city-image">
+                <img src="https://images.unsplash.com/photo-1529253355930-ddbe423a2ac7?w=400" alt="Mumbai">
+            </div>
+            <div class="city-info">
+                <h3>Mumbai</h3>
+                <p>4,100+ spots</p>
+            </div>
+        </a>
+        
+        <a href="{% url 'parking-search' %}?city=Delhi" class="city-card" data-animate="fade-up" data-delay="0.3">
+            <div class="city-image">
+                <img src="https://images.unsplash.com/photo-1587474260584-136574528ed5?w=400" alt="Delhi">
+            </div>
+            <div class="city-info">
+                <h3>Delhi</h3>
+                <p>3,800+ spots</p>
+            </div>
+        </a>
+        
+        <a href="{% url 'parking-search' %}?city=Hyderabad" class="city-card" data-animate="fade-up" data-delay="0.4">
+            <div class="city-image">
+                <img src="https://images.unsplash.com/photo-1563693997396-67d07e87a914?w=400" alt="Hyderabad">
+            </div>
+            <div class="city-info">
+                <h3>Hyderabad</h3>
+                <p>2,100+ spots</p>
+            </div>
+        </a>
+        
+        <a href="{% url 'parking-search' %}?city=Pune" class="city-card" data-animate="fade-up" data-delay="0.5">
+            <div class="city-image">
+                <img src="https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=400" alt="Pune">
+            </div>
+            <div class="city-info">
+                <h3>Pune</h3>
+                <p>1,900+ spots</p>
+            </div>
+        </a>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section" data-animate="fade-up">
+    <div class="cta-container glass">
+        <div class="cta-content">
+            <div class="cta-header">
+                <h2>Ready to Find Your Perfect Parking Spot?</h2>
+                <p>Join thousands of users who have simplified their parking experience</p>
+            </div>
+            
+            <div class="cta-features">
+                <div class="feature-bubble">
+                    <i class="fas fa-check-circle"></i>
+                    <span>No Hidden Fees</span>
+                </div>
+                <div class="feature-bubble">
+                    <i class="fas fa-clock"></i>
+                    <span>Instant Booking</span>
+                </div>
+                <div class="feature-bubble">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Secure Payment</span>
+                </div>
+            </div>
+            
+            <div class="cta-buttons">
+                <a href="{% url 'register' %}" class="btn btn-primary btn-xl cta-primary">
+                    <span class="btn-content">
+                        <i class="fas fa-rocket"></i>
+                        Get Started Free
+                    </span>
+                    <div class="btn-glow"></div>
+                </a>
+                <a href="{% url 'parking-search' %}" class="btn btn-glass btn-xl cta-secondary">
+                    <span class="btn-content">
+                        <i class="fas fa-search"></i>
+                        Explore Parking
+                    </span>
+                    <div class="btn-glow"></div>
+                </a>
+            </div>
+            
+            <div class="cta-stats">
+                <div class="stat-item">
+                    <span class="stat-number" data-count="50000">0</span>
+                    <span class="stat-label">Happy Users</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" data-count="1000">0</span>
+                    <span class="stat-label">Parking Spots</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" data-count="50">0</span>
+                    <span class="stat-label">Cities Covered</span>
+                </div>
+            </div>
+        </div>
+        <div class="cta-decoration">
+            <div class="decoration-circle"></div>
+            <div class="decoration-circle"></div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/home.js' %}"></script>
+<script>
+// Enhanced CTA animations
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate stat counters
+    const animateCounters = () => {
+        const counters = document.querySelectorAll('.stat-number');
+        
+        counters.forEach(counter => {
+            const target = parseInt(counter.dataset.count);
+            const duration = 2000;
+            const increment = target / (duration / 16);
+            let current = 0;
+            
+            const updateCounter = () => {
+                current += increment;
+                if (current < target) {
+                    counter.textContent = Math.floor(current).toLocaleString();
+                    requestAnimationFrame(updateCounter);
+                } else {
+                    counter.textContent = target.toLocaleString();
+                }
+            };
+            
+            // Start animation when element is in viewport
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        updateCounter();
+                        observer.unobserve(entry.target);
+                    }
+                });
+            });
+            
+            observer.observe(counter);
+        });
+    };
+    
+    // Enhanced button hover effects
+    const ctaButtons = document.querySelectorAll('.cta-primary, .cta-secondary');
+    
+    ctaButtons.forEach(button => {
+        button.addEventListener('mouseenter', function(e) {
+            const glow = this.querySelector('.btn-glow');
+            const rect = this.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            glow.style.left = x + 'px';
+            glow.style.top = y + 'px';
+            glow.style.opacity = '1';
+        });
+        
+        button.addEventListener('mouseleave', function() {
+            const glow = this.querySelector('.btn-glow');
+            glow.style.opacity = '0';
+        });
+        
+        button.addEventListener('mousemove', function(e) {
+            const glow = this.querySelector('.btn-glow');
+            const rect = this.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            glow.style.left = x + 'px';
+            glow.style.top = y + 'px';
+        });
+    });
+    
+    // Feature bubbles animation
+    const featureBubbles = document.querySelectorAll('.feature-bubble');
+    
+    featureBubbles.forEach((bubble, index) => {
+        bubble.style.animationDelay = `${index * 0.2}s`;
+        bubble.classList.add('bubble-float');
+    });
+    
+    // Initialize animations
+    animateCounters();
+    
+    // GSAP animations for CTA section
+    if (typeof gsap !== 'undefined') {
+        gsap.from('.cta-header h2', {
+            scrollTrigger: '.cta-section',
+            y: 50,
+            opacity: 0,
+            duration: 1,
+            ease: 'power3.out'
+        });
+        
+        gsap.from('.cta-header p', {
+            scrollTrigger: '.cta-section',
+            y: 30,
+            opacity: 0,
+            duration: 1,
+            delay: 0.2,
+            ease: 'power3.out'
+        });
+        
+        gsap.from('.feature-bubble', {
+            scrollTrigger: '.cta-section',
+            scale: 0,
+            opacity: 0,
+            duration: 0.5,
+            stagger: 0.1,
+            delay: 0.4,
+            ease: 'back.out(1.7)'
+        });
+        
+        gsap.from('.cta-buttons', {
+            scrollTrigger: '.cta-section',
+            y: 30,
+            opacity: 0,
+            duration: 1,
+            delay: 0.6,
+            ease: 'power3.out'
+        });
+        
+        gsap.from('.stat-item', {
+            scrollTrigger: '.cta-section',
+            y: 30,
+            opacity: 0,
+            duration: 0.6,
+            stagger: 0.1,
+            delay: 0.8,
+            ease: 'power3.out'
+        });
+    }
+});
+</script>
+
+<style>
+.cta-section {
+    padding: 6rem 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.cta-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 4rem;
+    background: linear-gradient(135deg, rgba(74, 144, 226, 0.1), rgba(147, 51, 234, 0.1));
+    border-radius: 30px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+.cta-container::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    animation: float 15s ease-in-out infinite;
+}
+
+.cta-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+}
+
+.cta-header h2 {
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.cta-header p {
+    font-size: 1.3rem;
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 3rem;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.cta-features {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+}
+
+.feature-bubble {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.feature-bubble i {
+    color: var(--accent-color);
+}
+
+.feature-bubble:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(74, 144, 226, 0.3);
+}
+
+@keyframes bubble-float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+.cta-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+}
+
+.cta-primary, .cta-secondary {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.cta-primary {
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+    color: white;
+    border: none;
+    min-width: 250px;
+}
+
+.cta-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(74, 144, 226, 0.4);
+}
+
+.cta-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(10px);
+    min-width: 250px;
+}
+
+.cta-secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(255, 255, 255, 0.2);
+}
+
+.btn-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    position: relative;
+    z-index: 2;
+}
+
+.btn-glow {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    left: 50%;
+    top: 50%;
+}
+
+.cta-stats {
+    display: flex;
+    justify-content: center;
+    gap: 4rem;
+    flex-wrap: wrap;
+}
+
+.stat-item {
+    text-align: center;
+    color: white;
+}
+
+.stat-number {
+    display: block;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--accent-color);
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 500;
+}
+
+.cta-decoration {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.decoration-circle {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(74, 144, 226, 0.2) 0%, transparent 70%);
+}
+
+.decoration-circle:nth-child(1) {
+    width: 300px;
+    height: 300px;
+    top: -150px;
+    right: -150px;
+    animation: float 20s ease-in-out infinite;
+}
+
+.decoration-circle:nth-child(2) {
+    width: 200px;
+    height: 200px;
+    bottom: -100px;
+    left: -100px;
+    animation: float 15s ease-in-out infinite reverse;
+}
+
+@media (max-width: 768px) {
+    .cta-container {
+        padding: 2rem;
+        margin: 1rem;
+    }
+    
+    .cta-header h2 {
+        font-size: 2rem;
+    }
+    
+    .cta-header p {
+        font-size: 1.1rem;
+    }
+    
+    .cta-features {
+        gap: 1rem;
+    }
+    
+    .feature-bubble {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+    }
+    
+    .cta-buttons {
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .cta-primary, .cta-secondary {
+        width: 100%;
+        max-width: 300px;
+    }
+    
+    .cta-stats {
+        gap: 2rem;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+    }
+}
+
+@keyframes float {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    33% { transform: translate(30px, -30px) rotate(120deg); }
+    66% { transform: translate(-20px, 20px) rotate(240deg); }
+}
+</style>
+{% endblock %}

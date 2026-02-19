@@ -1,0 +1,302 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ParkSpotShare - Find & Book Parking{% endblock %}</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Google Maps -->
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ GOOGLE_MAPS_API_KEY }}&libraries=places,marker"></script>
+    
+    <!-- Custom CSS -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=11">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% if user.is_authenticated %}authenticated{% endif %}">
+    <!-- Navigation -->
+    <nav class="navbar glass" id="navbar">
+        <div class="nav-container">
+            <a href="{% url 'home' %}" class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-parking"></i>
+                </div>
+                <span class="logo-text">ParkSpot<span class="highlight">Share</span></span>
+            </a>
+            
+            <div class="nav-links" id="navLinks">
+                <a href="{% url 'home' %}" class="nav-link active" data-i18n="nav.home">Home</a>
+                <a href="{% url 'parking-search' %}" class="nav-link" data-i18n="nav.find_parking">Find Parking</a>
+                <a href="{% url 'owner-dashboard' %}" class="nav-link" data-i18n="nav.list_space">List Your Space</a>
+                <a href="{% url 'about' %}" class="nav-link" data-i18n="nav.about">About</a>
+                <a href="{% url 'contact' %}" class="nav-link" data-i18n="nav.contact">Contact</a>
+            </div>
+            
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                    <i class="fas fa-sun"></i>
+                </button>
+
+                <select id="languageSwitcher" class="language-switcher" aria-label="Language">
+                    <option value="en" data-i18n="lang.english">English</option>
+                    <option value="ta" data-i18n="lang.tamil">Tamil</option>
+                </select>
+                
+                <div class="auth-buttons {% if user.is_authenticated %}hidden{% endif %}" id="authButtons">
+                    <a href="{% url 'login' %}" class="btn btn-ghost" data-i18n="auth.sign_in">Sign In</a>
+                    <a href="{% url 'register' %}" class="btn btn-primary" data-i18n="auth.get_started">Get Started</a>
+                </div>
+                
+                <div class="user-menu {% if not user.is_authenticated %}hidden{% endif %}" id="userMenu">
+                    <button class="user-btn" id="userBtn">
+                        <img src="{% if user.is_authenticated and user.profile_image %}{{ user.profile_image.url }}{% endif %}" alt="Profile" id="userAvatar">
+                        <span id="userName">{% if user.is_authenticated %}{{ user.first_name|default:user.username }}{% else %}User{% endif %}</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="dropdown-menu glass" id="dropdownMenu">
+                        <a href="{% url 'user-dashboard' %}#profile" data-i18n="menu.profile"><i class="fas fa-id-card"></i> Profile</a>
+                        <a href="{% url 'user-dashboard' %}" data-i18n="menu.dashboard"><i class="fas fa-user"></i> Dashboard</a>
+                        <a href="{% url 'booking-history' %}" data-i18n="menu.bookings"><i class="fas fa-calendar"></i> My Bookings</a>
+                        <a href="{% url 'owner-dashboard' %}" data-i18n="menu.listings"><i class="fas fa-parking"></i> My Listings</a>
+                        <hr>
+                        <a href="#" id="logoutBtn" data-i18n="menu.logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+                
+                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Mobile Navigation -->
+    <div class="mobile-nav" id="mobileNav">
+        <a href="{% url 'home' %}" data-i18n="nav.home">Home</a>
+        <a href="{% url 'parking-search' %}" data-i18n="nav.find_parking">Find Parking</a>
+        <a href="{% url 'owner-dashboard' %}" data-i18n="nav.list_space">List Your Space</a>
+        <a href="{% url 'about' %}" data-i18n="nav.about">About</a>
+        <a href="{% url 'contact' %}" data-i18n="nav.contact">Contact</a>
+        <hr>
+        {% if user.is_authenticated %}
+        <a href="{% url 'user-dashboard' %}#profile" data-i18n="menu.profile">Profile</a>
+        <a href="{% url 'user-dashboard' %}" data-i18n="menu.dashboard">Dashboard</a>
+        <a href="#" id="mobileLogoutBtn" data-i18n="menu.logout">Logout</a>
+        {% else %}
+        <a href="{% url 'login' %}" data-i18n="auth.sign_in">Sign In</a>
+        <a href="{% url 'register' %}" data-i18n="auth.get_started">Get Started</a>
+        {% endif %}
+    </div>
+    
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Chatbot -->
+    <div class="chatbot-container" id="chatbotContainer">
+        <button class="chatbot-toggle neumorph" id="chatbotToggle" aria-label="Open chat">
+            <i class="fas fa-robot"></i>
+            <span class="chatbot-pulse"></span>
+        </button>
+        
+        <div class="chatbot-window glass" id="chatbotWindow">
+            <div class="chatbot-header">
+                <div class="chatbot-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="chatbot-info">
+                    <h4>ParkBot</h4>
+                    <span class="status" data-i18n="chatbot.online"><i class="fas fa-circle"></i> Online</span>
+                </div>
+                <button class="chatbot-close" id="chatbotClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="message bot">
+                    <div class="message-content">
+                        <p data-i18n="chatbot.welcome_1">Hi! I'm ParkBot, your parking assistant.</p>
+                        <p data-i18n="chatbot.welcome_2">I can help you find parking, make bookings, or answer questions about our platform!</p>
+                    </div>
+                    <span class="message-time" data-i18n="chatbot.just_now">Just now</span>
+                </div>
+            </div>
+            
+            <div class="chatbot-suggestions">
+                <button class="suggestion-chip" data-i18n="chatbot.suggestion_find">Find parking near me</button>
+                <button class="suggestion-chip" data-i18n="chatbot.suggestion_book">How to book?</button>
+                <button class="suggestion-chip" data-i18n="chatbot.suggestion_list">List my space</button>
+            </div>
+            
+            <div class="chatbot-input">
+                <input type="text" id="chatInput" data-i18n-placeholder="chatbot.input_placeholder" placeholder="Type your message..." autocomplete="off">
+                <button id="chatSendBtn" class="send-btn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <a href="{% url 'home' %}" class="logo">
+                        <div class="logo-icon">
+                            <i class="fas fa-parking"></i>
+                        </div>
+                        <span class="logo-text">ParkSpot<span class="highlight">Share</span></span>
+                    </a>
+                    <p data-i18n="footer.brand_desc">The smart way to find and book parking spaces. Join thousands of users who trust ParkSpotShare.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-links">
+                    <h4 data-i18n="footer.quick_links">Quick Links</h4>
+                    <ul>
+                        <li><a href="{% url 'home' %}" data-i18n="nav.home">Home</a></li>
+                        <li><a href="{% url 'parking-search' %}" data-i18n="nav.find_parking">Find Parking</a></li>
+                        <li><a href="{% url 'owner-dashboard' %}" data-i18n="nav.list_space">List Your Space</a></li>
+                        <li><a href="{% url 'about' %}" data-i18n="footer.about_us">About Us</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-links">
+                    <h4 data-i18n="footer.support">Support</h4>
+                    <ul>
+                        <li><a href="{% url 'contact' %}" data-i18n="footer.contact_us">Contact Us</a></li>
+                        <li><a href="#" data-i18n="footer.help_center">Help Center</a></li>
+                        <li><a href="#" data-i18n="footer.privacy">Privacy Policy</a></li>
+                        <li><a href="#" data-i18n="footer.terms">Terms of Service</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-newsletter">
+                    <h4 data-i18n="footer.stay_updated">Stay Updated</h4>
+                    <p data-i18n="footer.newsletter_desc">Subscribe to our newsletter for updates and exclusive offers.</p>
+                    <form class="newsletter-form">
+                        <input type="email" data-i18n-placeholder="footer.email_placeholder" placeholder="Enter your email">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p data-i18n="footer.copyright">&copy; 2024 ParkSpotShare. All rights reserved.</p>
+                <p><span data-i18n="footer.made_with">Made with</span> <i class="fas fa-heart"></i> <span data-i18n="footer.in_india">in India</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cookie Manager -->
+    <button type="button" class="cookie-manage-btn hidden" id="manageCookiesBtn" data-i18n="cookie.manage">
+        Manage Cookies
+    </button>
+
+    <section class="cookie-banner glass hidden" id="cookieBanner" aria-live="polite">
+        <div class="cookie-banner-content">
+            <h4 data-i18n="cookie.title">We Use Cookies</h4>
+            <p data-i18n="cookie.description">
+                We use essential cookies to keep the site secure and optional cookies to improve your experience.
+            </p>
+        </div>
+        <div class="cookie-banner-actions">
+            <button type="button" class="btn btn-ghost" id="cookieRejectBtn" data-i18n="cookie.reject_all">Reject All</button>
+            <button type="button" class="btn btn-ghost" id="cookieCustomizeBtn" data-i18n="cookie.customize">Customize</button>
+            <button type="button" class="btn btn-primary" id="cookieAcceptBtn" data-i18n="cookie.accept_all">Accept All</button>
+        </div>
+    </section>
+
+    <div class="cookie-modal hidden" id="cookieModal" role="dialog" aria-modal="true" aria-labelledby="cookieModalTitle">
+        <div class="cookie-modal-backdrop" id="cookieModalBackdrop"></div>
+        <div class="cookie-modal-card glass">
+            <div class="cookie-modal-header">
+                <h3 id="cookieModalTitle" data-i18n="cookie.modal_title">Cookie Preferences</h3>
+                <button type="button" class="cookie-close-btn" id="cookieModalClose" aria-label="Close cookie settings">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <p class="cookie-modal-subtitle" data-i18n="cookie.modal_subtitle">
+                Choose which cookies you want to allow. Essential cookies are always enabled.
+            </p>
+            <div class="cookie-options">
+                <label class="cookie-option">
+                    <span>
+                        <strong data-i18n="cookie.essential_title">Essential Cookies</strong>
+                        <small data-i18n="cookie.essential_desc">Required for login, security, and core functionality.</small>
+                    </span>
+                    <input type="checkbox" checked disabled>
+                </label>
+                <label class="cookie-option">
+                    <span>
+                        <strong data-i18n="cookie.functional_title">Functional Cookies</strong>
+                        <small data-i18n="cookie.functional_desc">Remember language and interface preferences.</small>
+                    </span>
+                    <input type="checkbox" id="cookieFunctionalToggle" checked>
+                </label>
+                <label class="cookie-option">
+                    <span>
+                        <strong data-i18n="cookie.analytics_title">Analytics Cookies</strong>
+                        <small data-i18n="cookie.analytics_desc">Help us understand usage to improve performance.</small>
+                    </span>
+                    <input type="checkbox" id="cookieAnalyticsToggle">
+                </label>
+                <label class="cookie-option">
+                    <span>
+                        <strong data-i18n="cookie.marketing_title">Marketing Cookies</strong>
+                        <small data-i18n="cookie.marketing_desc">Used to deliver relevant campaigns and promotions.</small>
+                    </span>
+                    <input type="checkbox" id="cookieMarketingToggle">
+                </label>
+            </div>
+            <div class="cookie-modal-actions">
+                <button type="button" class="btn btn-ghost" id="cookieSavePrefsBtn" data-i18n="cookie.save_preferences">Save Preferences</button>
+                <button type="button" class="btn btn-primary" id="cookieAcceptAllModalBtn" data-i18n="cookie.accept_all">Accept All</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring"></div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script>
+        window.AUTHENTICATED_USER = {{ authenticated_user|safe }};
+    </script>
+    <script src="{% static 'js/app.js' %}?v=23"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+

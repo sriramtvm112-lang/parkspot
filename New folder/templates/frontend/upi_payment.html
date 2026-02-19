@@ -1,0 +1,248 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}UPI Payment - ParkSpotShare{% endblock %}
+
+{% block content %}
+<section class="upi-payment-section">
+    <div class="upi-payment-wrap glass">
+        <div class="upi-payment-header">
+            <h1>Complete UPI Payment</h1>
+            <p>Booking #{{ booking.booking_code }} | Amount: Rs {{ amount }}</p>
+        </div>
+
+        <div class="upi-payment-grid">
+            <div class="upi-qr-card">
+                <h3>Scan QR Code</h3>
+                {% if qr_supported %}
+                <div class="qr-box">
+                    <img src="{{ upi_qr }}" alt="UPI QR Code">
+                </div>
+                {% else %}
+                <div class="qr-fallback">
+                    <p>QR generation unavailable.</p>
+                    <p>Please use UPI ID below to pay manually.</p>
+                </div>
+                {% endif %}
+                <div class="amount-chip">Pay Rs {{ amount }}</div>
+            </div>
+
+            <div class="upi-info-card">
+                <h3>Payment Details</h3>
+
+                <div class="info-row">
+                    <span>Selected UPI ID</span>
+                    <strong id="upiIdValue" class="upi-id">{{ selected_upi_id }}</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Amount</span>
+                    <strong>Rs {{ amount }}</strong>
+                </div>
+
+                <div class="upi-actions">
+                    <button type="button" id="copyUpiBtn" class="btn btn-ghost btn-lg">Copy UPI ID</button>
+                    <button type="button" id="paidBtn" class="btn btn-primary btn-lg">I Have Paid</button>
+                </div>
+
+                <div id="paymentStatusBox" class="payment-status-box hidden"></div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.upi-payment-section {
+    min-height: 100vh;
+    padding: 110px 1rem 2rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.upi-payment-wrap {
+    width: min(980px, 96vw);
+    border-radius: 16px;
+    padding: 1.2rem;
+}
+
+.upi-payment-header {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.upi-payment-header h1 {
+    font-size: 1.8rem;
+    margin-bottom: 0.35rem;
+}
+
+.upi-payment-header p {
+    color: var(--text-secondary);
+}
+
+.upi-payment-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 1rem;
+}
+
+.upi-qr-card,
+.upi-info-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 1rem;
+}
+
+.upi-qr-card h3,
+.upi-info-card h3 {
+    margin-bottom: 0.8rem;
+}
+
+.qr-box {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+    background: #ffffff;
+    border-radius: 14px;
+}
+
+.qr-box img {
+    width: min(320px, 80vw);
+    height: auto;
+    display: block;
+}
+
+.qr-fallback {
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 10px;
+    padding: 0.8rem;
+    color: #fbbf24;
+}
+
+.amount-chip {
+    margin-top: 0.9rem;
+    text-align: center;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.upi-id {
+    color: #fbbf24;
+    font-weight: 700;
+    font-size: 1.02rem;
+}
+
+.upi-link {
+    color: #60a5fa;
+    text-decoration: underline;
+}
+
+.upi-actions {
+    margin-top: 1rem;
+    display: flex;
+    gap: 0.7rem;
+}
+
+.payment-status-box {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    border-radius: 10px;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    background: rgba(16, 185, 129, 0.12);
+}
+
+.payment-status-box.error {
+    border-color: rgba(239, 68, 68, 0.5);
+    background: rgba(239, 68, 68, 0.12);
+}
+
+#paidBtn {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#paidBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(99, 102, 241, 0.3);
+}
+
+@media (max-width: 900px) {
+    .upi-payment-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .upi-actions {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function getCSRFToken() {
+    const cookie = document.cookie.split('; ').find(row => row.startsWith('csrftoken='));
+    return cookie ? cookie.split('=')[1] : '';
+}
+
+document.getElementById('copyUpiBtn')?.addEventListener('click', async () => {
+    const upiId = document.getElementById('upiIdValue')?.textContent?.trim() || '';
+    try {
+        await navigator.clipboard.writeText(upiId);
+        Toast.success('UPI ID copied');
+    } catch (e) {
+        Toast.error('Unable to copy UPI ID');
+    }
+});
+
+document.getElementById('paidBtn')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const statusBox = document.getElementById('paymentStatusBox');
+    const oldLabel = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
+    try {
+        const response = await fetch(`/bookings/{{ booking.id }}/upi-payment/confirm/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCSRFToken(),
+                'Content-Type': 'application/json',
+            }
+        });
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || 'Payment confirmation failed');
+        }
+
+        statusBox.classList.remove('hidden', 'error');
+        statusBox.textContent = data.message;
+        Toast.success('Payment submitted for verification');
+        setTimeout(() => {
+            window.location.href = '/bookings/history/';
+        }, 1200);
+    } catch (error) {
+        statusBox.classList.remove('hidden');
+        statusBox.classList.add('error');
+        statusBox.textContent = error.message || 'Unable to submit payment confirmation';
+        Toast.error(statusBox.textContent);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldLabel;
+    }
+});
+</script>
+{% endblock %}
